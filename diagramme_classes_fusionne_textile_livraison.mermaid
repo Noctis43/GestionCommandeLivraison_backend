@@ -1,0 +1,424 @@
+classDiagram
+    direction TB
+
+    %% ===================== ENUMERATIONS =====================
+    class Priorite {
+        <<enumeration>>
+        NORMALE
+        URGENTE
+        TRES_URGENTE
+    }
+
+    class StatutCommandeTextile {
+        <<enumeration>>
+        CREEE
+        EN_PRODUCTION
+        EN_CONTROLE_QUALITE
+        PRETE_LIVRAISON
+        LIVREE
+        ANNULEE
+    }
+
+    class StatutEtape {
+        <<enumeration>>
+        NON_DEMARREE
+        EN_COURS
+        TERMINEE
+        BLOQUEE
+    }
+
+    class TypeEtape {
+        <<enumeration>>
+        COUPE
+        COUTURE
+        FINITION
+    }
+
+    class ResultatControle {
+        <<enumeration>>
+        CONFORME
+        NON_CONFORME
+    }
+
+    class TypeClient {
+        <<enumeration>>
+        PARTICULIER
+        ENTREPRISE
+    }
+
+    class RoleUtilisateur {
+        <<enumeration>>
+        ADMIN
+        RESPONSABLE_PRODUCTION
+        OPERATEUR
+        CONTROLEUR_QUALITE
+        RESPONSABLE_LIVRAISON
+        COMMERCIAL
+    }
+
+    class StatutCommande {
+        <<enumeration>>
+        CREEE
+        ASSIGNEE
+        PRISE_EN_CHARGE
+        EN_TRANSIT
+        LIVREE
+        ANNULEE
+        ECHEC_LIVRAISON
+        RETOURNEE
+    }
+
+    class StatutLivreur {
+        <<enumeration>>
+        DISPONIBLE
+        EN_LIVRAISON
+        INDISPONIBLE
+        PAUSE
+    }
+
+    class PrioriteCommande {
+        <<enumeration>>
+        BASSE
+        NORMALE
+        HAUTE
+        URGENTE
+    }
+
+    class TypeVehicule {
+        <<enumeration>>
+        VELO
+        MOTO
+        VOITURE
+        CAMIONNETTE
+        CAMION
+    }
+
+    class TypeIncident {
+        <<enumeration>>
+        CLIENT_ABSENT
+        ADRESSE_INCORRECTE
+        COLIS_ENDOMMAGE
+        VEHICULE_EN_PANNE
+        REFUS_CLIENT
+    }
+
+    class StatutIncident {
+        <<enumeration>>
+        OUVERT
+        EN_COURS
+        RESOLU
+        FERME
+    }
+
+    class StatutAffectation {
+        <<enumeration>>
+        PROPOSEE
+        CONFIRMEE
+        REFUSEE
+        ANNULEE
+    }
+
+    %% ===================== MODULE B : UTILISATEUR UNIFIE =====================
+    class Utilisateur {
+        <<abstract>>
+        -Long id
+        -String nom
+        -String prenom
+        -String email
+        -String motDePasse
+        -String telephone
+        -LocalDateTime dateCreation
+        -boolean actif
+        +authentifier(String email, String motDePasse) boolean
+        +modifierProfil() void
+    }
+
+    class Client {
+        -String adresseFacturation
+        +passerCommande(Commande commande) Commande
+        +consulterHistorique() List~Commande~
+    }
+
+    class Administrateur {
+        -String niveauAcces
+        +configurerTarifs(GrilleTarifaire grille) void
+        +genererRapport() StatistiqueRapport
+    }
+
+    class Livreur {
+        -String numeroPermis
+        -StatutLivreur statut
+        -double capaciteMaximale
+        -double capaciteRestante
+        -double noteMoyenne
+        -int nombreLivraisonsEffectuees
+        +estDisponible() boolean
+        +capaciteDisponible() double
+        +accepterAffectation(Affectation affectation) boolean
+        +demarrerLivraison(Commande commande) void
+        +terminerLivraison(Commande commande) void
+        +signalerIncident(Commande commande, TypeIncident type) Incident
+    }
+
+    %% ===================== MODULE A : UTILISATEUR TEXTILE HERITE DE UTILISATEUR =====================
+    class UtilisateurTextile {
+        -RoleUtilisateur role
+        +getEtapesResponsable() List~EtapeWorkflow~
+    }
+
+    class ClientTextile {
+        -TypeClient type
+        -String nom
+        -String prenom
+        -String raisonSociale
+        -String adresse
+        +getCommandes() List~CommandeTextile~
+    }
+
+    class CommandeTextile {
+        -String numero
+        -LocalDate dateCommande
+        -LocalDate dateLivraisonPrevue
+        -LocalDate dateLivraisonReelle
+        -Priorite priorite
+        -StatutCommandeTextile statut
+        -BigDecimal montantTotal
+        +calculerMontantTotal() BigDecimal
+        +calculerRetard() int
+        +estEnRetard() boolean
+        +peutEtreLivree() boolean
+        +demarrerProduction() void
+        +changerStatut(StatutCommandeTextile nouveauStatut) void
+    }
+
+    class LigneCommande {
+        -int quantiteCommandee
+        -String taille
+        -String couleur
+        -BigDecimal prixUnitaire
+        -int quantiteProduite
+        +calculerSousTotal() BigDecimal
+        +quantiteRestante() int
+    }
+
+    class Produit {
+        -String code
+        -String nom
+        -String description
+        -String categorie
+        -String matiere
+        -BigDecimal prixUnitaireBase
+    }
+
+    class EtapeWorkflow {
+        <<abstract>>
+        -StatutEtape statut
+        -LocalDate dateDebut
+        -LocalDate dateFinPrevue
+        -LocalDate dateFinReelle
+        -String commentaire
+        +demarrer() void
+        +terminer() void
+        +bloquer(raison String) void
+        +estTerminee() boolean
+        +estEnRetard() boolean
+    }
+
+    class EtapeProduction {
+        -TypeEtape type
+        -int ordre
+        +etapePrecedenteTerminee() boolean
+        +enregistrerQuantite(LigneCommande ligne, int quantite) void
+    }
+
+    class ControleQualite {
+        -ResultatControle resultat
+        -LocalDate dateControle
+        +valider() void
+        +rejeter(motif String) void
+        +estConforme() boolean
+    }
+
+    class LivraisonTextile {
+        -String adresseLivraison
+        -String transporteur
+        -String modeLivraison
+        -LocalDate dateLivraisonEffective
+        +expedier() void
+        +confirmerReception() void
+    }
+
+    class QuantiteEtape {
+        -int quantiteTraitee
+        -LocalDateTime dateEnregistrement
+        +verifierCoherence(int quantitePrecedente) boolean
+    }
+
+    class HistoriqueEtape {
+        -StatutEtape ancienStatut
+        -StatutEtape nouveauStatut
+        -LocalDateTime dateChangement
+        -String commentaire
+    }
+
+    %% ===================== MODULE B : ENTITES DE LIVRAISON =====================
+    class Vehicule {
+        -TypeVehicule type
+        -String immatriculation
+        -String marque
+        -String modele
+        -double capaciteChargeKg
+        -double capaciteVolumeM3
+        -boolean enService
+    }
+
+    class Zone {
+        -String nom
+        -List~String~ codesPostaux
+        -String description
+    }
+
+    class Adresse {
+        -String rue
+        -String complement
+        -String ville
+        -String codePostal
+        -String pays
+        -double latitude
+        -double longitude
+    }
+
+    class Commande {
+        -String numero
+        -LocalDateTime dateCreation
+        -LocalDateTime datePrevue
+        -double poidsTotal
+        -double volumeTotal
+        -PrioriteCommande priorite
+        -double distanceKm
+        -double prix
+        -StatutCommande statut
+        +calculerPrix() double
+        +peutTransitionnerVers(StatutCommande nouveauStatut) boolean
+        +changerStatut(StatutCommande nouveauStatut) void
+        +estModifiable() boolean
+    }
+
+    class Colis {
+        -String reference
+        -String description
+        -double poids
+        -double volume
+        -boolean fragile
+    }
+
+    class Affectation {
+        -double score
+        -LocalDateTime dateAffectation
+        -LocalDateTime dateReponse
+        -StatutAffectation statut
+        -String commentaire
+    }
+
+    class HistoriqueStatut {
+        -StatutCommande statutPrecedent
+        -StatutCommande nouveauStatut
+        -LocalDateTime dateChangement
+        -String acteur
+        -String commentaire
+    }
+
+    class Incident {
+        -TypeIncident type
+        -LocalDateTime date
+        -String description
+        -StatutIncident statut
+        -String resolution
+        -LocalDateTime dateResolution
+    }
+
+    class PreuveLivraison {
+        -LocalDateTime dateHeure
+        -String nomReceptionnaire
+        -String codeConfirmation
+        -String signatureUrl
+        -String commentaire
+        +estComplete() boolean
+    }
+
+    class GrilleTarifaire {
+        -double prixBase
+        -double prixParKm
+        -double prixParKg
+        -double prixParM3
+        -double majorationPrioriteHaute
+        -double majorationPrioriteUrgente
+        -LocalDateTime dateEffective
+        -boolean active
+    }
+
+    class StatistiqueRapport {
+        -LocalDateTime periodeDebut
+        -LocalDateTime periodeFin
+        -int nombreLivraisons
+        -double tauxReussite
+        -double delaiMoyenMinutes
+        -double chiffreAffaires
+    }
+
+    %% ===================== HERITAGES =====================
+    Utilisateur <|-- Client
+    Utilisateur <|-- Administrateur
+    Utilisateur <|-- Livreur
+    Utilisateur <|-- UtilisateurTextile
+
+    EtapeWorkflow <|-- EtapeProduction
+    EtapeWorkflow <|-- ControleQualite
+    EtapeWorkflow <|-- LivraisonTextile
+
+    %% ===================== RELATIONS - MODULE A =====================
+    ClientTextile "1" -- "0..*" CommandeTextile : passe
+    CommandeTextile "1" *-- "1..*" LigneCommande : contient
+    LigneCommande "0..*" -- "1" Produit : concerne
+
+    CommandeTextile "1" *-- "1..*" EtapeProduction : comporte
+    CommandeTextile "1" *-- "0..1" ControleQualite : soumise a
+    CommandeTextile "1" *-- "0..1" LivraisonTextile : fait objet de
+
+    EtapeProduction "1" -- "0..*" QuantiteEtape : mesure
+    LigneCommande "1" -- "0..*" QuantiteEtape : concerne
+
+    EtapeWorkflow "0..*" -- "0..1" UtilisateurTextile : responsable
+    HistoriqueEtape "0..*" -- "0..1" UtilisateurTextile : auteur
+    EtapeWorkflow "1" *-- "0..*" HistoriqueEtape : historise
+
+    %% ===================== RELATIONS - MODULE B =====================
+    Client "1" -- "0..*" Adresse : possede
+    Client "1" -- "0..*" Commande : passe
+    Commande "1" *-- "1..*" Colis : contient
+    Commande "0..*" --> "1" Adresse : adresseEnlevement
+    Commande "0..*" --> "1" Adresse : adresseLivraison
+    Commande "0..*" --> "1" Zone : appartientA
+
+    Livreur "0..*" --> "1" Zone : opereDans
+    Livreur "1" --> "1" Vehicule : conduit
+
+    Commande "1" -- "0..*" Affectation : historiqueAttribution
+    Livreur "1" -- "0..*" Affectation : recoit
+
+    Commande "1" -- "0..*" HistoriqueStatut : historique
+    Commande "1" -- "0..*" Incident : faitObjetDe
+    Livreur "1" -- "0..*" Incident : declare
+    Commande "1" *-- "0..1" PreuveLivraison : preuve
+
+    Administrateur "1" -- "0..*" GrilleTarifaire : configure
+    GrilleTarifaire "0..*" -- "0..1" Zone : appliqueA
+
+    %% ===================== PONTS ENTRE MODULES =====================
+    LivraisonTextile "1" --> "0..1" Commande : genereCommandeLivraison
+    LigneCommande "1" --> "0..*" Colis : emballeeDansColis
+    ClientTextile "1" --> "0..1" Client : estAussiClientLivraison
+
+    %% ===================== NOTES =====================
+    note for Commande "Workflow : CREEE -> ASSIGNEE -> PRISE_EN_CHARGE -> EN_TRANSIT -> LIVREE"
+    note for UtilisateurTextile "Herite de Utilisateur : possede email/motDePasse pour s'authentifier"
