@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord | ExpressLog</title>
+    <meta name="description" content="Tableau de bord de gestion de la production textile, suivi des ordres, cadences et conformités">
+    <meta property="og:title" content="Tableau de Bord - Responsable Production">
+    <meta property="og:description" content="Supervision en temps réel des ateliers textile, ordres de fabrication et retardataires">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Top Navigation Header -->
+    <header th:replace="~{fragments/layout :: production('/production/dashboard')}"></header>
+
+    <!-- Main Content Area -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Page Welcome Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-white p-6 rounded-2xl border border-slate-800 bg-slate-900">
+            <div>
+                <h1 class="h-page">Supervision Ateliers & Production</h1>
+                <p class="text-slate-300 text-sm mt-1">Pilotage opérationnel des flux textiles, délais de fabrication et indicateurs de qualité.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center tag" data-tone="ok">
+                    <span class="w-2 h-2 rounded-full bg-mat-400 animate-ping mr-2"></span> Ateliers En Ligne
+                </span>
+            </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <section th:if="${stats}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6" aria-label="Indicateurs Clés de Production">
+            <div class="p-5 transition surface">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">Total Commandes</span>
+                    <div class="w-10 h-10 flex items-center justify-center text-lg chip">
+                        <svg class="ic ic-clipboard-text" aria-hidden="true"><use href="/assets/icons.svg#clipboard-text"/></svg>
+                    </div>
+                </div>
+                <span class="text-2xl font-extrabold text-slate-900 mt-2 block num" th:text="${stats.totalCommandes}">0</span>
+            </div>
+
+            <div class="p-5 transition surface">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">Produits Fabriqués</span>
+                    <div class="w-10 h-10 flex items-center justify-center text-lg chip">
+                        <svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg>
+                    </div>
+                </div>
+                <span class="text-2xl font-extrabold text-slate-900 mt-2 block num" th:text="${stats.totalProduitsProduits}">0</span>
+            </div>
+
+            <div class="p-5 transition surface">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">En Retard</span>
+                    <div class="w-10 h-10 flex items-center justify-center text-lg chip chip-bad">
+                        <svg class="ic ic-clock" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>
+                    </div>
+                </div>
+                <span class="text-2xl font-extrabold text-pin-600 mt-2 block num" th:text="${stats.commandesEnRetard}">0</span>
+            </div>
+
+            <div class="p-5 transition surface">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">Délai Moyen (j)</span>
+                    <div class="w-10 h-10 flex items-center justify-center text-lg chip">
+                        <svg class="ic ic-timer" aria-hidden="true"><use href="/assets/icons.svg#timer"/></svg>
+                    </div>
+                </div>
+                <span class="text-2xl font-extrabold text-slate-900 mt-2 block num" th:text="${stats.delaiMoyenProductionJours}">0</span>
+            </div>
+
+            <div class="p-5 transition sm:col-span-2 lg:col-span-1 surface">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">Conformité (%)</span>
+                    <div class="w-10 h-10 flex items-center justify-center text-lg chip chip-tape">
+                        <svg class="ic ic-check-circle" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                    </div>
+                </div>
+                <span class="text-2xl font-extrabold text-slate-900 mt-2 block num" th:text="${stats.tauxConformite + ' %'}">0 %</span>
+            </div>
+        </section>
+
+        <!-- Commandes en Retard Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-warning text-pin-600" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                    <h2 class="text-slate-900 h-sub">Commandes en retard prioritaires</h2>
+                </div>
+                <a th:href="@{/production/orders/delayed}" class="text-xs font-semibold text-mat-600 hover:text-mat-800 flex items-center gap-1">
+                    <span>Voir toutes les urgences</span>
+                    <svg class="ic ic-arrow-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg>
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-6">Numéro</th>
+                            <th class="py-3.5 px-6">Priorité</th>
+                            <th class="py-3.5 px-6">Statut</th>
+                            <th class="py-3.5 px-6">Date Livraison Prévue</th>
+                            <th class="py-3.5 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="order : ${delayedOrders}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-mat-600" th:text="${order.numero}">CT-0000</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${order.priorite}" data-tone="bad" data-enum>NORMALE</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${order.statut}" data-tone="warn" data-enum>EN_PRODUCTION</span>
+                            </td>
+                            <td class="py-4 px-6 tab-num text-xs text-pin-600 font-bold" th:text="${order.dateLivraisonPrevue}">2026-01-01</td>
+                            <td class="py-4 px-6 text-right space-x-1">
+                                <a th:href="@{/production/orders/{id}(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-50 text-mat-600 hover:bg-mat-600 hover:text-white transition btn">
+                                    <svg class="ic ic-eye" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg>
+                                    <span>Détails</span>
+                                </a>
+                                <a th:href="@{/production/workflow/{id}(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition btn">
+                                    <svg class="ic ic-tree-structure" aria-hidden="true"><use href="/assets/icons.svg#tree-structure"/></svg>
+                                    <span>Workflow</span>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(delayedOrders)}">
+                            <td colspan="5" class="py-8 px-6 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-check-circle text-2xl text-mat-500 mb-2 block" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                                Aucune commande en retard. Tous les ateliers respectent le calendrier !
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

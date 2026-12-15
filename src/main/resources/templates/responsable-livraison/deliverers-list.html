@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Livreurs | ExpressLog</title>
+    <meta name="description" content="Annuaire des chauffeurs livreurs, statut, capacités et affectations de flotte">
+    <meta property="og:title" content="Gestion des Livreurs">
+    <meta property="og:description" content="Liste globale des livreurs de la flotte avec filtres par statut et affectations">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: livraison('/livraison/deliverers')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Top Header & Add Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-slate-900 h-page">Gestion de la Flotte - Livreurs</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Supervision des chauffeurs actifs, capacités d'emport et affectation des secteurs.</p>
+            </div>
+            <div>
+                <a th:href="@{/livraison/deliverers/new}" class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition transform hover:-translate-y-0.5 btn">
+                    <svg class="ic ic-user-plus text-base" aria-hidden="true"><use href="/assets/icons.svg#user-plus"/></svg>
+                    <span>Ajouter un nouveau livreur</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Success Banner -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}">Succès</span>
+        </div>
+
+        <!-- Filters Section -->
+        <section class="p-5 surface">
+            <form th:action="@{/livraison/deliverers}" method="get" class="flex flex-col sm:flex-row items-end gap-4">
+                <div class="flex-1 w-full">
+                    <label for="statut" class="block text-xs font-semibold text-slate-600 mb-1.5">Statut Chauffeur :</label>
+                    <select id="statut" name="statut" class="w-full px-4 py-2.5 text-sm field">
+                        <option value="">-- Tous --</option>
+                        <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}" th:selected="${st == statut}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition inline-flex items-center justify-center space-x-2 btn">
+                    <svg class="ic ic-funnel" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                    <span>Filtrer</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Driver Directory Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-address-book text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#address-book"/></svg>
+                    <h2 class="text-slate-900 h-sub">Annuaire des Livreurs</h2>
+                </div>
+                <span class="inline-flex tag" th:text="${deliverersPage.totalElements + ' livreurs'}">0 livreurs</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-4">ID</th>
+                            <th class="py-3.5 px-4">Nom Complet</th>
+                            <th class="py-3.5 px-4">Contact</th>
+                            <th class="py-3.5 px-4">Permis</th>
+                            <th class="py-3.5 px-4">Statut</th>
+                            <th class="py-3.5 px-4">Capacité (Max / Rest)</th>
+                            <th class="py-3.5 px-4">Note</th>
+                            <th class="py-3.5 px-4">Zone</th>
+                            <th class="py-3.5 px-4">Véhicule</th>
+                            <th class="py-3.5 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="del : ${deliverersPage.content}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900" th:text="${'#' + del.id}">#1</td>
+                            <td class="py-4 px-4">
+                                <span class="font-bold text-slate-900 block" th:text="${del.prenom + ' ' + del.nom}">Jean Dupont</span>
+                            </td>
+                            <td class="py-4 px-4 text-xs">
+                                <span class="text-slate-800 font-medium block" th:text="${del.email}">jean@test.com</span>
+                                <span class="text-slate-500 block" th:text="${del.telephone}">0600000000</span>
+                            </td>
+                            <td class="py-4 px-4 tab-num text-xs text-slate-700" th:text="${del.numeroPermis}">PERMIS123</td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex tag" th:text="${del.statut}" data-tone="ok" data-enum>DISPONIBLE</span>
+                            </td>
+                            <td class="py-4 px-4 text-slate-700 font-semibold" th:text="${del.capaciteMaximale + ' / ' + del.capaciteRestante + ' kg'}">100 / 100 kg</td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex items-center text-tape-500 font-bold text-xs">
+                                    <svg class="ic ic-star mr-1" aria-hidden="true"><use href="/assets/icons.svg#star"/></svg>
+                                    <span th:text="${del.noteMoyenne}">5.0</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex items-center tag" th:text="${del.zoneNom != null ? del.zoneNom : 'Aucune'}" data-tone="info">Zone 1</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="tab-num text-xs font-bold text-slate-800 bg-slate-100 px-2 py-1 rounded-md" th:text="${del.vehiculeImmatriculation != null ? del.vehiculeImmatriculation : 'Aucun'}">AB-123-CD</span>
+                            </td>
+                            <td class="py-4 px-4 text-right">
+                                <a th:href="@{/livraison/deliverers/{id}/edit(id=${del.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-50 text-mat-600 hover:bg-mat-600 hover:text-white transition btn">
+                                    <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg>
+                                    <span>Modifier</span>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${deliverersPage.totalElements == 0}">
+                            <td colspan="10" class="py-8 px-4 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-user-minus text-2xl text-slate-300 block mb-2" aria-hidden="true"><use href="/assets/icons.svg#user-minus"/></svg>
+                                Aucun livreur trouvé.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

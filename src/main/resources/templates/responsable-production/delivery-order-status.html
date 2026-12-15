@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Suivi Expédition ' + order.numero + ' - TextileFactory'}">Suivi Expédition - TextileFactory</title>
+    <meta name="description" content="Suivi du statut de livraison post-expédition pour le responsable de production">
+    <meta property="og:title" content="Suivi Expédition">
+    <meta property="og:description" content="Contrôle de l'ordre d'expédition généré vers la plateforme de livraison">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Navigation Header -->
+    <header th:replace="~{fragments/layout :: production('/production/orders')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main max-w-4xl space-y-8 flex-1">
+
+        <!-- Header -->
+        <div>
+            <a th:href="@{/production/orders/{id}(id=${order.id})}" class="inline-flex items-center space-x-2 text-xs font-bold text-mat-600 hover:text-mat-800 transition mb-2">
+                <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                <span>Retour au détail de la commande</span>
+            </a>
+            <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                <span>Suivi Post-Expédition</span>
+                <span class="px-3 py-1 bg-mat-50 text-mat-700 text-base font-bold rounded-lg border border-mat-200" th:text="${order.numero}">CT-0000</span>
+            </h1>
+        </div>
+
+        <!-- Status Card -->
+        <section class="p-6 space-y-6 surface">
+            <h2 class="text-slate-400 flex items-center gap-2 h-sub">
+                <svg class="ic ic-truck text-mat-500" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg>
+                <span>Statut de l'Ordre d'Expédition</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Statut Commande</span>
+                    <span class="font-extrabold text-slate-900 text-base mt-0.5 block" th:text="${order.statut}" data-enum>CREEE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Statut Livraison</span>
+                    <span class="font-extrabold text-mat-600 text-base mt-0.5 block" th:text="${deliveryStatus.statut}" data-enum>NON_EXPEDIEE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Date d'Expédition</span>
+                    <span class="tab-num text-slate-800 font-bold text-xs mt-0.5 block" th:text="${deliveryStatus.dateExpedition != null ? deliveryStatus.dateExpedition : 'Non disponible'}" data-enum>Non disponible</span>
+                </div>
+            </div>
+
+            <!-- Non Expedited Notice Banner -->
+            <div th:if="${deliveryStatus.statut == 'NON_EXPEDIEE'}" class="p-4 rounded-xl bg-tape-50 border border-tape-200 text-tape-800 text-sm font-medium flex items-start space-x-3">
+                <svg class="ic ic-info text-tape-600 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#info"/></svg>
+                <div>
+                    <span class="font-bold block">Expédition Non Initialisée</span>
+                    <p class="text-xs text-tape-700 mt-0.5">Cette commande n'a pas encore fait l'objet d'un ordre d'expédition. L'expédition sera initiée par le Responsable Livraison dès la finalisation de fabrication.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

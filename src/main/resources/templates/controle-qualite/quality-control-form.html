@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Espace Contrôle Qualité - Rapport et décision de conformité d'une commande textile.">
+    <title>Contrôle Qualité - Commande <span th:text="${order.numero}">CT-0000</span></title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <header th:replace="~{fragments/layout :: qualite('/qualite/queue')}"></header>
+
+    <main id="main" class="page-main max-w-5xl space-y-8 flex-1">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <a th:href="@{/qualite/queue}" class="text-xs font-semibold text-mat-600 hover:text-mat-700 flex items-center gap-1">
+                        <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                        Retour à la file d'attente
+                    </a>
+                </div>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <svg class="ic ic-chart-scatter text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#chart-scatter"/></svg>
+                    Contrôle Qualité - Commande <span class="text-mat-600 tab-num" th:text="${order.numero}">CT-0000</span>
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">Inspection détaillée des lots fabriqués et décision d'homologation.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="p-4 rounded-2xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-center gap-3">
+            <svg class="ic ic-check-circle text-mat-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}" class="font-semibold text-sm"></span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200 text-pin-800 flex items-center gap-3">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}" class="font-semibold text-sm"></span>
+        </div>
+
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-mat-500"></span>
+                    <h2 class="text-slate-800 h-sub">Récapitulatif de la Commande</h2>
+                </div>
+                <span class="text-xs tab-num font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700" th:text="${order.numero}">CT-0000</span>
+            </div>
+
+            <div class="p-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
+                <div>
+                    <span class="block text-xs font-bold text-slate-400 mb-1">Statut Actuel</span>
+                    <span class="inline-flex items-center gap-1.5 tag" data-tone="brand">
+                        <span th:text="${order.statut}" data-enum>EN_CONTROLE_QUALITE</span>
+                    </span>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-bold text-slate-400 mb-1">Priorité</span>
+                    <span class="inline-flex items-center gap-1 tag" data-tone="warn">
+                        <span th:text="${order.priorite}" data-enum>NORMALE</span>
+                    </span>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-bold text-slate-400 mb-1">Livraison Prévue</span>
+                    <span class="font-semibold text-slate-800" th:text="${order.dateLivraisonPrevue}">2026-01-15</span>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-bold text-slate-400 mb-1">Montant Total</span>
+                    <span class="font-extrabold text-slate-900 text-base" th:text="${order.montantTotal + ' €'}">0.00 €</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quality Decision Section -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                <svg class="ic ic-stamp text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#stamp"/></svg>
+                <h2 class="text-slate-800 h-sub">Décision Qualité</h2>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+
+                <div th:if="${qualityControl != null and qualityControl.resultat != null}"
+                     class="p-6 space-y-4 surface-inset">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">Décision déjà enregistrée</span>
+                        <span class="inline-flex items-center gap-2 tag"
+                              th:text="${qualityControl.resultat}" data-tone="ok" data-enum>CONFORME</span>
+                    </div>
+                </div>
+
+                <div th:if="${qualityControl == null or qualityControl.resultat == null}" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    <!-- Form 1: Validation (CONFORME) -->
+                    <div class="bg-leaf-50/50 border border-leaf-200/80 rounded-2xl p-6 flex flex-col justify-between h-full space-y-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-mat-800 font-bold text-base mb-1">
+                                <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                                Validation Conforme
+                            </div>
+                            <p class="text-xs text-mat-700">Approuver la commande et la passer au statut Prête pour Livraison.</p>
+                        </div>
+
+                        <form th:action="@{/qualite/{id}/validate(id=${order.id})}" method="post">
+                            <button type="submit"
+                                    class="w-full py-3 px-6 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 btn">
+                                <svg class="ic ic-check" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg>
+                                Valider (CONFORME)
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Form 2: Rejection (NON_CONFORME) with Rework Step -->
+                    <div class="bg-pin-50/50 border border-pin-200/80 rounded-2xl p-6 space-y-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-pin-800 font-bold text-base mb-1">
+                                <svg class="ic ic-x-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#x-circle"/></svg>
+                                Rejet Non Conforme & Reprise
+                            </div>
+                            <p class="text-xs text-pin-700">Spécifiez le motif du rejet et choisissez l'étape de production à réouvrir pour correction.</p>
+                        </div>
+
+                        <form th:action="@{/qualite/{id}/reject(id=${order.id})}" method="post" class="space-y-4">
+                            <div>
+                                <label for="motifRejet" class="block text-xs font-semibold text-pin-800 mb-2">
+                                    Motif du rejet <span class="text-pin-600">*</span>
+                                </label>
+                                <input type="text" id="motifRejet" name="motifRejet" required
+                                       placeholder="ex: Déficiences de coutures, écart de teinte..."
+                                       class="w-full px-4 py-2.5 text-sm field">
+                            </div>
+
+                            <div>
+                                <label for="etapeReprise" class="block text-xs font-semibold text-pin-800 mb-2">
+                                    Étape de reprise pour correction
+                                </label>
+                                <select id="etapeReprise" name="etapeReprise"
+                                        class="w-full px-4 py-2.5 text-sm field">
+                                    <option value="COUTURE">Couture</option>
+                                    <option value="FINITION">Finition</option>
+                                </select>
+                            </div>
+
+                            <button type="submit"
+                                    class="w-full py-3 px-6 rounded-xl bg-pin-600 hover:bg-pin-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 btn">
+                                <svg class="ic ic-arrow-counter-clockwise" aria-hidden="true"><use href="/assets/icons.svg#arrow-counter-clockwise"/></svg>
+                                Rejeter & Déclencher la Reprise
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

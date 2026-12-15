@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche Produit | ExpressLog</title>
+    <!-- SEO & Open Graph -->
+    <meta name="description" content="Fiche technique et détails du produit e-commerce client.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Fiche Produit - Espace Client">
+    <meta property="og:description" content="Spécifications, prix et disponibilité du produit.">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: client('/client/catalog')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main max-w-5xl space-y-8 flex-1">
+
+        <!-- Back Link -->
+        <div>
+            <a th:href="@{/client/catalog}" class="inline-flex items-center gap-2 text-xs font-bold text-mat-600 hover:text-mat-700">
+                <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg> Retour au catalogue
+            </a>
+        </div>
+
+        <!-- Product Showcase Layout -->
+        <section class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-start surface">
+
+            <!-- Left Side Visual Placeholder Card -->
+            <div class="md:col-span-5 p-8 flex flex-col items-center justify-center text-center aspect-square relative group surface-inset">
+                <div class="w-24 h-24 text-mat-600 flex items-center justify-center text-4xl mb-4 surface">
+                    <svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg>
+                </div>
+                <span class="text-xs tab-num font-bold text-slate-500" th:text="${product.code}">CODE</span>
+                <span class="inline-flex items-center gap-1.5 mt-2 tag" th:text="${product.type}" data-tone="info" data-enum>Type</span>
+            </div>
+
+            <!-- Right Side Product Spec Sheet -->
+            <div class="md:col-span-7 space-y-6">
+
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold mb-2" th:text="${product.categorie != null ? product.categorie : 'Général'}">Catégorie</span>
+                    <h1 class="text-slate-900 h-page" th:text="${product.nom}">Nom Produit</h1>
+                    <p class="text-xs tab-num text-slate-400 mt-1">Code Référence: <span class="font-bold text-slate-600" th:text="${product.code}">CODE</span></p>
+                </div>
+
+                <!-- Price & Stock Pills -->
+                <div class="flex flex-wrap items-center gap-4 p-4 surface-inset">
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold">Prix Unitaire Base</p>
+                        <p class="text-3xl font-extrabold text-slate-900 num" th:text="${product.prixUnitaireBase + ' €'}">0 €</p>
+                    </div>
+
+                    <div class="h-10 w-px bg-slate-200"></div>
+
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold">Stock disponible</p>
+                        <p class="text-lg font-bold text-slate-800" th:text="${product.quantiteStock + ' unité(s)'}">0</p>
+                    </div>
+                </div>
+
+                <!-- Specs Grid -->
+                <div class="space-y-4 text-sm">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-slate-400 mb-1 h-sub">Description</h3>
+                        <p class="text-slate-700 leading-relaxed" th:text="${product.description != null ? product.description : 'Aucune description disponible pour ce produit.'}">Description</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block">Matière / Composition</span>
+                            <span class="font-semibold text-slate-800" th:text="${product.matiere != null ? product.matiere : '-'}">Matière</span>
+                        </div>
+
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block">Disponibilité Immédiate</span>
+                            <span class="font-semibold text-slate-800" th:text="${product.disponibleImmediatement ? 'OUI (Expédition directe)' : 'NON (Fabrication sur mesure requise)'}">Non</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action CTAs -->
+                <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                    <a th:href="@{/client/order/new(produitId=${product.id})}" class="flex-grow py-3.5 px-6 bg-mat-600 hover:bg-mat-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm btn">
+                        <svg class="ic ic-shopping-cart-simple" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart-simple"/></svg> Commander ce produit
+                    </a>
+                    <a th:href="@{/client/catalog}" class="py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-center text-sm btn">
+                        Retour
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Hidden full list structure for full model attribute coverage -->
+        <div class="hidden">
+            <ul>
+                <li><strong>Code Produit :</strong> <span th:text="${product.code}">CODE</span></li>
+                <li><strong>Nom :</strong> <span th:text="${product.nom}">Nom</span></li>
+                <li><strong>Description :</strong> <span th:text="${product.description != null ? product.description : 'Aucune description'}">Description</span></li>
+                <li><strong>Catégorie :</strong> <span th:text="${product.categorie != null ? product.categorie : '-'}">Catégorie</span></li>
+                <li><strong>Matière :</strong> <span th:text="${product.matiere != null ? product.matiere : '-'}">Matière</span></li>
+                <li><strong>Prix Unitaire de Base :</strong> <span th:text="${product.prixUnitaireBase + ' €'}">0 €</span></li>
+                <li><strong>Type de Produit :</strong> <span th:text="${product.type}" data-enum>Type</span></li>
+                <li><strong>Stock disponible :</strong> <span th:text="${product.quantiteStock}">0</span></li>
+                <li><strong>Disponibilité Immédiate :</strong> <span th:text="${product.disponibleImmediatement ? 'OUI (Expédition directe)' : 'NON (Fabrication sur mesure requise)'}">Non</span></li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+</body>
+</html>

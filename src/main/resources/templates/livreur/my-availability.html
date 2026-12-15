@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestion de la Disponibilité - Espace Livreur LogiExpress">
+    <meta property="og:title" content="Ma Disponibilité - Livreur">
+    <meta property="og:description" content="Mettez à jour votre statut de disponibilité en temps réel pour recevoir des affectations.">
+    <meta property="og:type" content="website">
+    <title>Ma Disponibilité | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation Bar -->
+    <header th:replace="~{fragments/layout :: livreur('/livreur/availability')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main max-w-4xl space-y-6 flex-1">
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-start gap-3">
+            <svg class="ic ic-check-circle text-mat-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${successMessage}">Succès</div>
+        </div>
+
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 flex items-start gap-3">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${errorMessage}">Erreur</div>
+        </div>
+
+        <!-- Page Header -->
+        <section class="p-6 space-y-1 surface">
+            <div class="flex items-center gap-2 text-xs font-bold text-brand-600">
+                <svg class="ic ic-calendar-check" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"/></svg>
+                <span>Planning & Présence</span>
+            </div>
+            <h1 class="text-slate-900 h-page">Gestion de ma Disponibilité</h1>
+            <p class="text-sm text-slate-500">Ajustez votre état de service pour indiquer au régulateur si vous êtes prêt à prendre des courses.</p>
+        </section>
+
+        <!-- Current Status Display Card -->
+        <section class="rounded-2xl p-6 sm:p-8 text-white border border-slate-700/80 relative overflow-hidden bg-slate-900">
+            
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-slate-400">Statut Actuel du Livreur</span>
+                    <div class="flex items-center gap-3">
+                        <div class="w-4 h-4 rounded-full animate-ping" th:classappend="${deliverer.statut != null and (deliverer.statut.name() == 'DISPONIBLE' or deliverer.statut.toString() == 'DISPONIBLE') ? 'bg-mat-400' : 'bg-tape-400'}"></div>
+                        <h2 class="h-section" th:text="${deliverer.statut}">DISPONIBLE</h2>
+                    </div>
+                    <p class="text-xs text-slate-300">
+                        <span th:if="${deliverer.statut != null and (deliverer.statut.name() == 'DISPONIBLE' or deliverer.statut.toString() == 'DISPONIBLE')}">Vous êtes actuellement actif et prêt à recevoir de nouvelles affectations de livraison.</span>
+                        <span th:if="${deliverer.statut != null and (deliverer.statut.name() != 'DISPONIBLE' and deliverer.statut.toString() != 'DISPONIBLE')}">Vous êtes en pause ou indisponible. Vous ne recevrez pas d'affectations automatiques.</span>
+                    </p>
+                </div>
+
+                <div class="shrink-0 bg-white/10 p-4 rounded-xl border border-white/10 text-center space-y-1">
+                    <svg class="ic ic-broadcast text-2xl text-brand-400 animate-pulse" aria-hidden="true"><use href="/assets/icons.svg#broadcast"/></svg>
+                    <p class="text-[11px] font-semibold text-slate-300">Signal GPS Actif</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Modification Form Card -->
+        <section class="p-6 sm:p-8 space-y-6 surface">
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                    <svg class="ic ic-sliders-horizontal text-brand-600" aria-hidden="true"><use href="/assets/icons.svg#sliders-horizontal"/></svg>
+                    <span>Modifier mon Statut</span>
+                </h2>
+                <p class="text-xs text-slate-500">Sélectionnez votre nouveau statut et validez pour enregistrer immédiatement.</p>
+            </div>
+
+            <form th:action="@{/livreur/availability}" method="post" class="space-y-6">
+                <div class="space-y-2">
+                    <label for="statut" class="block text-sm font-semibold text-slate-700">
+                        Nouveau Statut de Disponibilité <span class="text-pin-500">*</span>
+                    </label>
+                    <div class="relative">
+                        
+                        <select id="statut" name="statut" required class="w-full pl-10 pr-10 py-3 text-sm appearance-none field">
+                            <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}" th:selected="${st == deliverer.statut}"></option>
+                        </select>
+                        
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 active:scale-95 min-h-[48px] btn">
+                        <svg class="ic ic-floppy-disk" aria-hidden="true"><use href="/assets/icons.svg#floppy-disk"/></svg>
+                        <span>Mettre à jour le Statut</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+</body>
+</html>

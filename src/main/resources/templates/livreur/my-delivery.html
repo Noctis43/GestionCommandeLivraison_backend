@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ma Livraison en Cours - Espace Livreur LogiExpress">
+    <meta property="og:title" content="Ma Livraison en Cours - Livreur">
+    <meta property="og:description" content="Suivi en direct et gestion de la livraison active avec itinéraires et preuve de livraison.">
+    <meta property="og:type" content="website">
+    <title>Ma Livraison en Cours | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation Bar -->
+    <header th:replace="~{fragments/layout :: livreur('/livreur/deliveries/current')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-start gap-3">
+            <svg class="ic ic-check-circle text-mat-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${successMessage}">Succès</div>
+        </div>
+
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 flex items-start gap-3">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${errorMessage}">Erreur</div>
+        </div>
+
+        <!-- ACTIVE DELIVERY SECTION -->
+        <div th:if="${order != null}" class="space-y-6">
+
+            <!-- Active Delivery Main Banner -->
+            <section class="rounded-2xl p-6 sm:p-8 text-white border border-slate-800 relative overflow-hidden bg-slate-900">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex tag" data-tone="dark">
+                                active
+                            </span>
+                            <span class="inline-flex tag" th:text="${'Statut : ' + order.statut}" data-enum>
+                                EN_TRANSIT
+                            </span>
+                            <span class="inline-flex tag" th:text="${'Priorité : ' + order.priorite}" data-tone="brand" data-enum>
+                                NORMALE
+                            </span>
+                        </div>
+                        <h1 class="h-page">
+                            Commande #<span th:text="${order.numero}">CMD-123</span>
+                        </h1>
+                        <!-- Address Block -->
+                        <div class="flex items-start gap-3 pt-2 text-slate-300 text-sm max-w-2xl">
+                            <svg class="ic ic-map-pin text-pin-400 text-lg mt-0.5 shrink-0" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg>
+                            <div>
+                                <span class="text-xs font-semibold text-slate-400 block">Adresse de Livraison</span>
+                                <p class="text-base font-semibold text-white mt-0.5" th:text="${order.adresseLivraisonComplete}">Adresse complète de livraison</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Badges -->
+                    <div class="grid grid-cols-2 gap-3 shrink-0 bg-slate-800/80 p-4 rounded-xl border border-slate-700/80">
+                        <div class="space-y-1">
+                            <span class="text-[11px] font-bold text-slate-400 block">Poids Total</span>
+                            <div class="text-lg font-extrabold text-white flex items-center gap-1.5">
+                                <svg class="ic ic-barbell text-brand-400 text-sm" aria-hidden="true"><use href="/assets/icons.svg#barbell"/></svg>
+                                <span th:text="${order.poidsTotal}">0.0</span> kg
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-[11px] font-bold text-slate-400 block">Volume Total</span>
+                            <div class="text-lg font-extrabold text-white flex items-center gap-1.5">
+                                <svg class="ic ic-package text-mat-400 text-sm" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg>
+                                <span th:text="${order.volumeTotal}">0.0</span> m³
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Actions Bar Section -->
+            <section class="p-6 space-y-4 surface">
+                <h2 class="text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3 h-section">
+                    <svg class="ic ic-lightning text-brand-600" aria-hidden="true"><use href="/assets/icons.svg#lightning"/></svg>
+                    <span>Actions de Progression</span>
+                </h2>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Prise en charge -->
+                    <form th:if="${order.statut.name() == 'ASSIGNEE'}" th:action="@{/livreur/deliveries/{id}/pickup(id=${order.id})}" method="post" class="w-full sm:w-auto">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 active:scale-95 min-h-[48px] btn">
+                            <svg class="ic ic-archive" aria-hidden="true"><use href="/assets/icons.svg#archive"/></svg>
+                            <span>Prendre en charge la commande</span>
+                        </button>
+                    </form>
+
+                    <!-- Démarrage transit -->
+                    <form th:if="${order.statut.name() == 'PRISE_EN_CHARGE'}" th:action="@{/livreur/deliveries/{id}/start(id=${order.id})}" method="post" class="w-full sm:w-auto">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3.5 bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 active:scale-95 min-h-[48px] btn">
+                            <svg class="ic ic-path" aria-hidden="true"><use href="/assets/icons.svg#path"/></svg>
+                            <span>Démarrer le trajet (Mettre en transit)</span>
+                        </button>
+                    </form>
+
+                    <!-- En transit : preuve puis livraison -->
+                    <div th:if="${order.statut.name() == 'EN_TRANSIT'}" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                        <a th:href="@{/livreur/proof-of-delivery/{id}(id=${order.id})}" class="w-full sm:w-auto px-5 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 min-h-[48px] btn">
+                            <svg class="ic ic-signature text-tape-400" aria-hidden="true"><use href="/assets/icons.svg#signature"/></svg>
+                            <span>Saisir / Vérifier la Preuve de Livraison</span>
+                        </a>
+                        <form th:action="@{/livreur/deliveries/{id}/deliver(id=${order.id})}" method="post" class="w-full sm:w-auto">
+                            <button type="submit" class="w-full sm:w-auto px-6 py-3.5 bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 active:scale-95 min-h-[48px] btn">
+                                <svg class="ic ic-check-circle" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                                <span>Valider et Marquer comme LIVRÉE</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Incident button -->
+                    <a th:href="@{/livreur/incidents/new?commandeId={id}(id=${order.id})}" class="w-full sm:w-auto px-5 py-3.5 bg-pin-50 hover:bg-pin-100 text-pin-700 border border-pin-200 font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 min-h-[48px] btn">
+                        <svg class="ic ic-warning text-pin-600" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                        <span>Déclarer un incident</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Grid Layout for Packages & Proof -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Packages List Section -->
+                <section class="p-6 space-y-4 surface">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                            <svg class="ic ic-warehouse text-brand-600" aria-hidden="true"><use href="/assets/icons.svg#warehouse"/></svg>
+                            <span>Colis Rattachés</span>
+                        </h2>
+                        <span class="inline-flex tag" th:text="${packages != null ? packages.size() + ' colis' : '0 colis'}">0 colis</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500">
+                                    <th class="py-3 px-3">Référence</th>
+                                    <th class="py-3 px-3">Description</th>
+                                    <th class="py-3 px-3 text-center">Poids (kg)</th>
+                                    <th class="py-3 px-3 text-center">Fragile</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                                <tr th:each="pkg : ${packages}" class="hover:bg-slate-50/80">
+                                    <td class="py-3 px-3 tab-num text-xs font-bold text-slate-800" th:text="${pkg.reference}">COL-123</td>
+                                    <td class="py-3 px-3 text-xs text-slate-600" th:text="${pkg.description}">Desc</td>
+                                    <td class="py-3 px-3 text-center tab-num text-xs" th:text="${pkg.poids}">0.5</td>
+                                    <td class="py-3 px-3 text-center">
+                                        <span th:if="${pkg.fragile}" class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-tape-100 text-tape-800 border border-tape-300">
+                                            <svg class="ic ic-drop mr-1" aria-hidden="true"><use href="/assets/icons.svg#drop"/></svg> Oui
+                                        </span>
+                                        <span th:if="${!pkg.fragile}" class="text-slate-400 text-xs">Non</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(packages)}">
+                                    <td colspan="4" class="py-6 text-center text-slate-400 text-sm">Aucun colis rattaché.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Current Proof Info Section -->
+                <section class="p-6 space-y-4 surface">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                            <svg class="ic ic-certificate text-brand-600" aria-hidden="true"><use href="/assets/icons.svg#certificate"/></svg>
+                            <span>Preuve de Livraison Actuelle</span>
+                        </h2>
+                    </div>
+
+                    <div th:if="${proof != null}" class="p-4 space-y-3 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-400">Réceptionnaire</span>
+                            <span class="text-sm font-extrabold text-slate-900" th:text="${proof.nomReceptionnaire}">Nom</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-400">Code Confirmation</span>
+                            <span class="text-sm tab-num font-bold bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded" th:text="${proof.codeConfirmation}">1234</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-400">État de la Preuve</span>
+                            <span th:if="${proof.estComplete}" class="inline-flex items-center gap-1 tag" data-tone="ok">
+                                <svg class="ic ic-check-circle" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg> Complète
+                            </span>
+                            <span th:if="${!proof.estComplete}" class="inline-flex items-center gap-1 tag" data-tone="warn">
+                                <svg class="ic ic-clock" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg> Incomplète
+                            </span>
+                        </div>
+                    </div>
+
+                    <div th:if="${proof == null}" class="p-8 text-center border-dashed space-y-2 surface-inset">
+                        <div class="w-10 h-10 mx-auto flex items-center justify-center chip">
+                            <svg class="ic ic-file-magnifying-glass" aria-hidden="true"><use href="/assets/icons.svg#file-magnifying-glass"/></svg>
+                        </div>
+                        <p class="text-sm font-medium text-slate-600">Aucune preuve de livraison saisie pour le moment.</p>
+                        <p class="text-xs text-slate-400">Veuillez renseigner la preuve avant d'effectuer la validation finale.</p>
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+
+        <!-- NO ACTIVE DELIVERY SECTION -->
+        <div th:if="${order == null}" class="p-8 sm:p-12 text-center space-y-6 max-w-xl mx-auto my-12 surface">
+            <div class="w-20 h-20 rounded-full bg-brand-50 text-brand-600 mx-auto flex items-center justify-center text-3xl">
+                <svg class="ic ic-truck-trailer" aria-hidden="true"><use href="/assets/icons.svg#truck-trailer"/></svg>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-slate-900 h-section">Aucune Livraison en Cours</h2>
+                <p class="text-sm text-slate-500">Vous n'avez actuellement aucune commande active en cours d'acheminement.</p>
+            </div>
+            <div>
+                <a th:href="@{/livreur/assignments}" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition min-h-[48px] btn">
+                    <svg class="ic ic-clipboard-text" aria-hidden="true"><use href="/assets/icons.svg#clipboard-text"/></svg>
+                    <span>Consulter vos affectations en attente</span>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+</body>
+</html>

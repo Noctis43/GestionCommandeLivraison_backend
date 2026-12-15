@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tableau de bord Administrateur - Gestion des Commandes et Livraisons">
+    <meta property="og:title" content="Tableau de bord Administrateur">
+    <meta property="og:description" content="Aperçu global et indicateurs clés de performance">
+    <meta property="og:type" content="website">
+    <title>Tableau de bord Administrateur | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/dashboard')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Welcome Banner Section -->
+        <section aria-label="Présentation" class="relative rounded-2xl p-8 text-white overflow-hidden bg-mat-900">
+            <!-- Decorative Background SVG -->
+            
+            <div class="relative z-10 max-w-2xl">
+                <div class="inline-flex items-center gap-2 mb-4 tag" data-tone="brand">
+                    <svg class="ic ic-crown-simple text-tape-400" aria-hidden="true"><use href="/assets/icons.svg#crown-simple"/></svg> Panneau d'Administration
+                </div>
+                <h1 class="h-page">Tableau de bord Administrateur</h1>
+                <p class="mt-2 text-mat-100 text-sm sm:text-base leading-relaxed">
+                    Supervisez les performances globales, la production textile, la logistique de livraison et la configuration tarifaire en temps réel.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 1: Indicateurs Clés Généraux -->
+        <section aria-label="Indicateurs clés généraux">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 flex items-center justify-center chip">
+                        <svg class="ic ic-chart-pie-slice text-sm" aria-hidden="true"><use href="/assets/icons.svg#chart-pie-slice"/></svg>
+                    </div>
+                    <h2 class="text-slate-900 h-section">Indicateurs Clés Généraux</h2>
+                </div>
+                <span class="text-xs font-medium text-slate-400">Mise à jour en temps réel</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <!-- Metric Card 1: Utilisateurs Actifs -->
+                <div class="transition p-5 relative overflow-hidden group surface">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">Utilisateurs</span>
+                        <div class="w-9 h-9 flex items-center justify-center group-hover:scale-110 transition-transform chip">
+                            <svg class="ic ic-user-check" aria-hidden="true"><use href="/assets/icons.svg#user-check"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-2xl font-extrabold text-slate-900 num" th:text="${dashboard.nombreUtilisateursActifs}">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Comptes actifs</p>
+                    </div>
+                </div>
+
+                <!-- Metric Card 2: Clients -->
+                <div class="transition p-5 relative overflow-hidden group surface">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">Clients</span>
+                        <div class="w-9 h-9 flex items-center justify-center group-hover:scale-110 transition-transform chip">
+                            <svg class="ic ic-users-three" aria-hidden="true"><use href="/assets/icons.svg#users-three"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-2xl font-extrabold text-slate-900 num" th:text="${dashboard.nombreClients}">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Inscrits</p>
+                    </div>
+                </div>
+
+                <!-- Metric Card 3: Livreurs -->
+                <div class="transition p-5 relative overflow-hidden group surface">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">Livreurs</span>
+                        <div class="w-9 h-9 flex items-center justify-center group-hover:scale-110 transition-transform chip">
+                            <svg class="ic ic-truck" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-2xl font-extrabold text-slate-900 num" th:text="${dashboard.nombreLivreurs}">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Actifs sur le terrain</p>
+                    </div>
+                </div>
+
+                <!-- Metric Card 4: Commandes du Mois -->
+                <div class="transition p-5 relative overflow-hidden group surface">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">Commandes</span>
+                        <div class="w-9 h-9 flex items-center justify-center group-hover:scale-110 transition-transform chip">
+                            <svg class="ic ic-package" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-2xl font-extrabold text-slate-900 num" th:text="${dashboard.nombreCommandesDuMois}">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Ce mois-ci</p>
+                    </div>
+                </div>
+
+                <!-- Metric Card 5: Chiffre d'Affaires -->
+                <div class="transition p-5 relative overflow-hidden group surface">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">Chiffre d'Aff.</span>
+                        <div class="w-9 h-9 flex items-center justify-center group-hover:scale-110 transition-transform chip chip-tape">
+                            <svg class="ic ic-currency-eur" aria-hidden="true"><use href="/assets/icons.svg#currency-eur"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-2xl font-extrabold text-slate-900 num" th:text="${dashboard.chiffreAffairesDuMois + ' €'}">0.00 €</p>
+                        <p class="text-xs text-slate-500 mt-1">Revenu mensuel</p>
+                    </div>
+                </div>
+
+                <!-- Metric Card 6: Satisfaction -->
+                <div class="transition p-5 relative overflow-hidden group surface">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">Satisfaction</span>
+                        <div class="w-9 h-9 flex items-center justify-center group-hover:scale-110 transition-transform chip">
+                            <svg class="ic ic-smiley" aria-hidden="true"><use href="/assets/icons.svg#smiley"/></svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-2xl font-extrabold text-slate-900 num" th:text="${dashboard.tauxSatisfactionGlobal + ' %'}" data-enum>0 %</p>
+                        <p class="text-xs text-slate-500 mt-1">Score global</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid layout for Production & Delivery Summaries -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Section 2: Résumé de la Production -->
+            <section aria-label="Résumé de la production" class="transition p-6 relative overflow-hidden surface">
+                <!-- Floating geometric SVG badge background -->
+                
+
+                <div class="flex items-center gap-3 mb-6 relative z-10">
+                    <div class="w-10 h-10 flex items-center justify-center chip">
+                        <svg class="ic ic-factory text-lg" aria-hidden="true"><use href="/assets/icons.svg#factory"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-slate-900 h-section">Résumé de la Production</h2>
+                        <p class="text-xs text-slate-500">Statistiques de fabrication textile</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Commandes textile</span>
+                            <svg class="ic ic-scroll text-mat-400 text-sm" aria-hidden="true"><use href="/assets/icons.svg#scroll"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.productionStats.totalCommandes}">0</p>
+                    </div>
+
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Produits fabriqués</span>
+                            <svg class="ic ic-t-shirt text-mat-400 text-sm" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.productionStats.totalProduitsProduits}">0</p>
+                    </div>
+
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Délai moyen de production</span>
+                            <svg class="ic ic-timer text-mat-400 text-sm" aria-hidden="true"><use href="/assets/icons.svg#timer"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.productionStats.delaiMoyenProductionJours + ' jours'}">0 jours</p>
+                    </div>
+
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Taux de conformité</span>
+                            <svg class="ic ic-check-circle text-mat-400 text-sm" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.productionStats.tauxConformite + ' %'}">0 %</p>
+                    </div>
+
+                    <div class="sm:col-span-2 p-4 rounded-xl bg-pin-50/60 border border-pin-100/80 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 flex items-center justify-center chip chip-bad">
+                                <svg class="ic ic-warning" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-pin-700">Commandes en retard</span>
+                                <p class="text-sm text-pin-600">Nécessite une attention particulière</p>
+                            </div>
+                        </div>
+                        <span class="text-2xl font-black text-pin-700 num" th:text="${dashboard.productionStats.commandesEnRetard}">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Résumé de la Livraison -->
+            <section aria-label="Résumé de la livraison" class="transition p-6 relative overflow-hidden surface">
+                <!-- Floating geometric SVG background -->
+                
+
+                <div class="flex items-center gap-3 mb-6 relative z-10">
+                    <div class="w-10 h-10 flex items-center justify-center chip">
+                        <svg class="ic ic-truck-trailer text-lg" aria-hidden="true"><use href="/assets/icons.svg#truck-trailer"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-slate-900 h-section">Résumé de la Livraison</h2>
+                        <p class="text-xs text-slate-500">Statistiques de transport et distribution</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Total livraisons</span>
+                            <svg class="ic ic-path text-mat-500 text-sm" aria-hidden="true"><use href="/assets/icons.svg#path"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.deliveryStats.totalLivraisons}">0</p>
+                    </div>
+
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Livraisons réussies</span>
+                            <svg class="ic ic-check-square text-mat-500 text-sm" aria-hidden="true"><use href="/assets/icons.svg#check-square"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.deliveryStats.livraisonsReussies}">0</p>
+                    </div>
+
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Livraisons échouées</span>
+                            <svg class="ic ic-x-circle text-pin-500 text-sm" aria-hidden="true"><use href="/assets/icons.svg#x-circle"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.deliveryStats.livraisonsEchouees}">0</p>
+                    </div>
+
+                    <div class="p-4 surface-inset">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Taux de réussite</span>
+                            <svg class="ic ic-percent text-mat-500 text-sm" aria-hidden="true"><use href="/assets/icons.svg#percent"/></svg>
+                        </div>
+                        <p class="text-xl font-bold text-slate-900 mt-1" th:text="${dashboard.deliveryStats.tauxReussite + ' %'}">0 %</p>
+                    </div>
+
+                    <div class="sm:col-span-2 p-4 rounded-xl bg-leaf-50/60 border border-leaf-100/80 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 flex items-center justify-center chip">
+                                <svg class="ic ic-gauge" aria-hidden="true"><use href="/assets/icons.svg#gauge"/></svg>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-mat-800">Distance totale parcourue</span>
+                                <p class="text-sm text-mat-700">Par l'ensemble des livreurs</p>
+                            </div>
+                        </div>
+                        <span class="text-xl font-extrabold text-mat-800" th:text="${dashboard.deliveryStats.distanceTotaleKm + ' km'}">0 km</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Section 4: Configuration Globale -->
+        <section aria-label="Configuration globale">
+            <div class="transition p-6 surface">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 flex items-center justify-center chip">
+                        <svg class="ic ic-sliders-horizontal text-lg" aria-hidden="true"><use href="/assets/icons.svg#sliders-horizontal"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-slate-900 h-section">Configuration Globale</h2>
+                        <p class="text-xs text-slate-500">Aperçu rapide du catalogue et des règles tarifaires</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="flex items-center p-4 surface-inset">
+                        <div class="w-12 h-12 flex items-center justify-center mr-4 text-xl chip chip-tape">
+                            <svg class="ic ic-tag" aria-hidden="true"><use href="/assets/icons.svg#tag"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500">Grilles tarifaires actives</span>
+                            <p class="text-2xl font-black text-slate-900 mt-0.5 num" th:text="${dashboard.grillesActivesCount}">0</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center p-4 surface-inset">
+                        <div class="w-12 h-12 flex items-center justify-center mr-4 text-xl chip">
+                            <svg class="ic ic-warehouse" aria-hidden="true"><use href="/assets/icons.svg#warehouse"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500">Produits en stock</span>
+                            <p class="text-2xl font-black text-slate-900 mt-0.5 num" th:text="${dashboard.produitsEnStockCount}">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

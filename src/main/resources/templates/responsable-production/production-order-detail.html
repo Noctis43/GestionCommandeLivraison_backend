@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Détail Commande ' + order.numero + ' - TextileFactory'}">Détail Commande - TextileFactory</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: production('/production/orders')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Header Links & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <a th:href="@{/production/orders}" class="inline-flex items-center space-x-2 text-xs font-bold text-mat-600 hover:text-mat-800 mb-2">
+                    <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                    <span>Retour à la liste des commandes</span>
+                </a>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <span>Commande</span>
+                    <span class="px-3 py-1 bg-mat-50 text-mat-700 text-base font-bold rounded-lg border border-mat-200" th:text="${order.numero}">CT-0000</span>
+                </h1>
+            </div>
+
+            <!-- Action CTAs -->
+            <div class="flex items-center space-x-2">
+                <a th:href="@{/production/workflow/{id}(id=${order.id})}" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm btn">
+                    <svg class="ic ic-tree-structure" aria-hidden="true"><use href="/assets/icons.svg#tree-structure"/></svg>
+                    <span>Suivi Workflow</span>
+                </a>
+                <a th:href="@{/production/orders/{id}/delivery-status(id=${order.id})}" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-mat-50 text-mat-600 hover:bg-mat-600 hover:text-white font-bold text-sm btn">
+                    <svg class="ic ic-truck" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg>
+                    <span>Statut Livraison</span>
+                </a>
+                <form th:action="@{/production/orders/{id}/cancel-textile(id=${order.id})}" method="post" th:if="${order.statut != T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).LIVREE and order.statut != T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).ANNULEE}">
+                    <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir annuler cette commande textile ?');" class="px-4 py-2.5 rounded-xl bg-pin-50 text-pin-600 hover:bg-pin-100 border border-pin-200 font-bold text-sm btn">
+                        <svg class="ic ic-prohibit" aria-hidden="true"><use href="/assets/icons.svg#prohibit"/></svg> Annuler
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Banners -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}">Succès</span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-warning-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}">Erreur</span>
+        </div>
+
+        <!-- General Info Card -->
+        <section class="p-6 space-y-4 surface">
+            <div class="flex items-center justify-between">
+                <h2 class="text-slate-400 flex items-center gap-2 h-sub">
+                    <svg class="ic ic-info text-mat-500" aria-hidden="true"><use href="/assets/icons.svg#info"/></svg>
+                    <span>Spécifications de la Commande</span>
+                </h2>
+                <div th:if="${order.statut != T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).LIVREE}">
+                    <a th:href="@{/production/orders/{id}/edit(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-600 text-white hover:bg-mat-700 btn">
+                        <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg>
+                        <span>Modifier (Date / Priorité)</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Statut</span>
+                    <span class="font-extrabold text-mat-600 text-base mt-0.5 block" th:text="${order.statut}" data-enum>CREEE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Priorité</span>
+                    <span class="font-bold text-slate-800 mt-0.5 block" th:text="${order.priorite}" data-enum>NORMALE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Date Commande</span>
+                    <span class="tab-num text-xs text-slate-800 font-semibold mt-0.5 block" th:text="${order.dateCommande}">2026-01-01</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Livraison Prévue</span>
+                    <span class="tab-num text-xs text-mat-700 font-bold mt-0.5 block" th:text="${order.dateLivraisonPrevue}">2026-01-15</span>
+                </div>
+                <div class="p-4 sm:col-span-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Montant Total</span>
+                    <span class="font-extrabold text-mat-600 text-lg mt-0.5 block" th:text="${order.montantTotal + ' €'}">0.00 €</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Order Lines Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center space-x-2">
+                <svg class="ic ic-stack text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#stack"/></svg>
+                <h2 class="text-slate-900 h-sub">Lignes de Commande Fabricables</h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-6">Produit</th>
+                            <th class="py-3.5 px-6">Qté Commandée</th>
+                            <th class="py-3.5 px-6">Qté Produite</th>
+                            <th class="py-3.5 px-6">Taille</th>
+                            <th class="py-3.5 px-6">Couleur</th>
+                            <th class="py-3.5 px-6">Prix Unitaire</th>
+                            <th class="py-3.5 px-6 text-right">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="ligne : ${order.lignes}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-slate-900" th:text="${ligne.produitNom}">Produit X</td>
+                            <td class="py-4 px-6 font-bold text-mat-600" th:text="${ligne.quantiteCommandee}">10</td>
+                            <td class="py-4 px-6 font-semibold text-mat-600" th:text="${ligne.quantiteProduite}">0</td>
+                            <td class="py-4 px-6 text-xs font-bold text-slate-700" th:text="${ligne.taille}">M</td>
+                            <td class="py-4 px-6 font-medium text-slate-700" th:text="${ligne.couleur}">Bleu</td>
+                            <td class="py-4 px-6 text-slate-800" th:text="${ligne.prixUnitaire + ' €'}">10.00 €</td>
+                            <td class="py-4 px-6 text-right font-bold text-slate-900" th:text="${(ligne.prixUnitaire * ligne.quantiteCommandee) + ' €'}">100.00 €</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(order.lignes)}">
+                            <td colspan="7" class="py-8 px-6 text-center text-slate-400 font-medium">
+                                Aucune ligne de commande pour le moment.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Add Line Form Card -->
+        <section th:if="${order.statut != T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).LIVREE}" class="overflow-hidden surface">
+            <div class="bg-slate-900 text-white p-5 flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-mat-600 flex items-center justify-center text-white text-base font-bold">
+                    <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                </div>
+                <div>
+                    <h2 class="h-sub">Ajouter une Ligne de Fabrication</h2>
+                    <p class="text-xs text-slate-300">Intégrez un nouvel article textile à fabriquer pour cette commande.</p>
+                </div>
+            </div>
+
+            <form th:action="@{/production/orders/{id}/lines(id=${order.id})}" th:object="${addLineRequest}" method="post" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="sm:col-span-2 lg:col-span-1">
+                        <label for="produitId" class="block text-xs font-semibold text-slate-700 mb-2">Produit * :</label>
+                        <select id="produitId" th:field="*{produitId}" required class="w-full px-4 py-2.5 text-sm field">
+                            <option value="">-- Sélectionner un produit --</option>
+                            <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.nom + ' (' + p.code + ') - ' + p.prixUnitaireBase + ' €'}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="quantiteCommandee" class="block text-xs font-semibold text-slate-700 mb-2">Quantité Commandée * :</label>
+                        <input type="number" id="quantiteCommandee" th:field="*{quantiteCommandee}" min="1" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="taille" class="block text-xs font-semibold text-slate-700 mb-2">Taille :</label>
+                        <input type="text" id="taille" th:field="*{taille}" placeholder="S, M, L, XL..." class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="couleur" class="block text-xs font-semibold text-slate-700 mb-2">Couleur :</label>
+                        <input type="text" id="couleur" th:field="*{couleur}" placeholder="Bleu, Rouge..." class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="prixUnitaire" class="block text-xs font-semibold text-slate-700 mb-2">Prix Unitaire (€) * :</label>
+                        <input type="number" step="0.01" id="prixUnitaire" th:field="*{prixUnitaire}" required placeholder="10.00" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end pt-2">
+                    <button type="submit" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                        <span>Ajouter la ligne de commande</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+</body>
+</html>

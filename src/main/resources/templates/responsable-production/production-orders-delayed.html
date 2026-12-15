@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commandes en Retard & à Risque | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: production('/production/orders/delayed')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Header Nav Tabs -->
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-4">
+            <a th:href="@{/production/orders/delayed}" class="px-4 py-2 rounded-xl text-sm font-bold bg-pin-50 text-pin-700 border border-pin-200 btn">
+                <svg class="ic ic-clock mr-1" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg> Commandes en Retard
+            </a>
+            <a th:href="@{/production/orders/at-risk}" class="px-4 py-2 rounded-xl text-sm font-bold bg-tape-50 text-tape-700 border border-tape-200 btn">
+                <svg class="ic ic-warning mr-1" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg> Commandes à Risque
+            </a>
+        </div>
+
+        <div>
+            <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                <svg class="ic ic-warning text-pin-600" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                <span>Suivi des Commandes Hors Délais et à Risque</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Supervision prioritaire des ordres de fabrication dépassant la date de livraison prévue ou risquant de dépasser.</p>
+        </div>
+
+        <!-- Orders Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-clock text-pin-600" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>
+                    <h2 class="text-slate-900 h-sub">Liste des ordres suivis</h2>
+                </div>
+                <span class="inline-flex tag" th:text="${ordersPage.totalElements + ' commandes'}" data-tone="bad">0 commandes</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-6">Numéro</th>
+                            <th class="py-3.5 px-6">Priorité</th>
+                            <th class="py-3.5 px-6">Statut</th>
+                            <th class="py-3.5 px-6">Date Prévue</th>
+                            <th class="py-3.5 px-6">Date Prévisionnelle</th>
+                            <th class="py-3.5 px-6">Retard (J)</th>
+                            <th class="py-3.5 px-6 font-semibold">Diagnostic</th>
+                            <th class="py-3.5 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="order : ${ordersPage.content}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-mat-600" th:text="${order.numero}">CT-0000</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${order.priorite}" data-tone="warn" data-enum>NORMALE</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${order.statut}" data-enum>EN_PRODUCTION</span>
+                            </td>
+                            <td class="py-4 px-6 tab-num text-xs text-slate-700 font-bold" th:text="${order.dateLivraisonPrevue}">2026-01-01</td>
+                            <td class="py-4 px-6 tab-num text-xs text-mat-700 font-bold" th:text="${order.datePrevisionnelleLivraison}">2026-01-03</td>
+                            <td class="py-4 px-6 font-bold text-pin-600" th:text="${order.retardJours + ' j'}">0 j</td>
+                            <td class="py-4 px-6">
+                                <span th:if="${order.retardJours > 0}" class="inline-flex tag" data-tone="bad">
+                                    EN RETARD
+                                </span>
+                                <span th:if="${order.retardJours == 0 and order.aRisque}" class="inline-flex tag" data-tone="warn">
+                                    À RISQUE DE RETARD
+                                </span>
+                            </td>
+                            <td class="py-4 px-6 text-right space-x-1">
+                                <a th:href="@{/production/orders/{id}(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-50 text-mat-600 hover:bg-mat-600 hover:text-white transition btn">
+                                    <svg class="ic ic-eye" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg>
+                                    <span>Détails</span>
+                                </a>
+                                <a th:href="@{/production/orders/{id}/edit(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition btn">
+                                    <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg>
+                                    <span>Modifier</span>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${ordersPage.isEmpty()}">
+                            <td colspan="8" class="py-8 px-6 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-check-circle text-2xl text-mat-500 mb-2 block" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                                Aucune commande identifiée dans cette catégorie.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

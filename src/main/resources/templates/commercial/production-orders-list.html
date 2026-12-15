@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Suivi des commandes textiles saisies en atelier pour l'Espace Commercial.">
+    <meta property="og:title" content="Commandes Textiles - Espace Commercial">
+    <meta property="og:description" content="Consulter l'état de production des commandes textiles.">
+    <meta property="og:type" content="website">
+    <title>Commandes Textiles | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Top Portal Navigation -->
+    <header th:replace="~{fragments/layout :: commercial('/commercial/production-orders')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Page Header & Main Action -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <svg class="ic ic-package text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg>
+                    Commandes Textiles en Atelier
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">Suivez l'avancement global de la production et des livraisons prévues.</p>
+            </div>
+            <a th:href="@{/commercial/production-orders/new}"
+               class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 active:bg-mat-800 text-white font-semibold text-sm transition btn">
+                <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                Saisir une nouvelle commande
+            </a>
+        </div>
+
+        <!-- Success & Error Banners -->
+        <div th:if="${successMessage}" class="p-4 rounded-2xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-center gap-3" role="alert">
+            <svg class="ic ic-check-circle text-mat-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}" class="font-medium text-sm"></span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200 text-pin-800 flex items-center gap-3" role="alert">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}" class="font-medium text-sm"></span>
+        </div>
+
+        <!-- Table Container Card -->
+        <section aria-label="Liste des commandes textiles" class="overflow-hidden surface">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-mat-500"></span>
+                    <h2 class="text-slate-800 h-sub">Commandes Enregistrées</h2>
+                </div>
+                <span class="text-xs text-slate-500 font-medium" th:text="${ordersPage.totalElements + ' commande(s)'}">0 commande(s)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600">
+                    <thead class="bg-slate-50/80 text-xs font-bold text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th scope="col" class="px-6 py-3.5">Numéro</th>
+                            <th scope="col" class="px-6 py-3.5">Client ID</th>
+                            <th scope="col" class="px-6 py-3.5">Date Commande</th>
+                            <th scope="col" class="px-6 py-3.5">Livraison Prévue</th>
+                            <th scope="col" class="px-6 py-3.5">Priorité</th>
+                            <th scope="col" class="px-6 py-3.5">Statut Production</th>
+                            <th scope="col" class="px-6 py-3.5 text-right">Montant Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr th:each="cmd : ${ordersPage.content}" class="hover:bg-slate-50/80 transition">
+                            <!-- Numéro -->
+                            <td class="px-6 py-4 font-bold text-slate-900 tab-num" th:text="${cmd.numero}">CT-0001</td>
+
+                            <!-- Client ID -->
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg text-xs">
+                                    <svg class="ic ic-hash text-[10px] text-slate-400" aria-hidden="true"><use href="/assets/icons.svg#hash"/></svg>
+                                    <span th:text="${cmd.clientId}">Client ID</span>
+                                </span>
+                            </td>
+
+                            <!-- Date Commande -->
+                            <td class="px-6 py-4 text-slate-500" th:text="${cmd.dateCommande}">2026-01-01</td>
+
+                            <!-- Date Livraison -->
+                            <td class="px-6 py-4 text-slate-500" th:text="${cmd.dateLivraisonPrevue}">2026-01-15</td>
+
+                            <!-- Priorité -->
+                            <td class="px-6 py-4">
+                                <span th:if="${cmd.priorite == 'URGENTE' or cmd.priorite == 'HAUTE'}"
+                                      class="inline-flex items-center gap-1 tag" data-tone="bad">
+                                    <svg class="ic ic-fire text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#fire"/></svg>
+                                    <span th:text="${cmd.priorite}" data-enum>URGENTE</span>
+                                </span>
+                                <span th:if="${cmd.priorite == 'MOYENNE' or cmd.priorite == 'NORMALE'}"
+                                      class="inline-flex items-center gap-1 tag" data-tone="warn">
+                                    <svg class="ic ic-clock text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>
+                                    <span th:text="${cmd.priorite}" data-enum>MOYENNE</span>
+                                </span>
+                                <span th:if="${cmd.priorite == 'BASSE'}"
+                                      class="inline-flex items-center gap-1 tag">
+                                    <svg class="ic ic-arrow-down text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#arrow-down"/></svg>
+                                    <span th:text="${cmd.priorite}" data-enum>BASSE</span>
+                                </span>
+                                <span th:if="${cmd.priorite != 'URGENTE' and cmd.priorite != 'HAUTE' and cmd.priorite != 'MOYENNE' and cmd.priorite != 'NORMALE' and cmd.priorite != 'BASSE'}"
+                                      class="inline-flex items-center gap-1 tag">
+                                    <span th:text="${cmd.priorite}" data-enum>-</span>
+                                </span>
+                            </td>
+
+                            <!-- Statut -->
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center gap-1.5 tag" data-tone="brand">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-mat-500 animate-ping"></span>
+                                    <span th:text="${cmd.statut}" data-enum>CREEE</span>
+                                </span>
+                            </td>
+
+                            <!-- Montant Total -->
+                            <td class="px-6 py-4 text-right font-extrabold text-slate-900" th:text="${cmd.montantTotal + ' €'}">0 €</td>
+                        </tr>
+                        <tr th:if="${ordersPage.content.empty}">
+                            <td colspan="7" class="px-6 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <svg class="ic ic-cube-transparent text-3xl text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#cube-transparent"/></svg>
+                                    <p class="font-medium text-sm">Aucune commande textile enregistrée.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500" th:text="'Page ' + ${ordersPage.number + 1} + ' sur ' + ${ordersPage.totalPages}">Page 1 sur 1</p>
+
+                <div class="flex items-center gap-2">
+                    <a th:if="${ordersPage.hasPrevious()}"
+                       th:href="@{/commercial/production-orders(page=${ordersPage.number - 1})}"
+                       class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1 btn">
+                        <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                        Précédent
+                    </a>
+                    <a th:if="${ordersPage.hasNext()}"
+                       th:href="@{/commercial/production-orders(page=${ordersPage.number + 1})}"
+                       class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1 btn">
+                        Suivant
+                        <svg class="ic ic-caret-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

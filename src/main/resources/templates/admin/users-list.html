@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestion des Utilisateurs - Admin Logistics">
+    <meta property="og:title" content="Gestion des Utilisateurs">
+    <meta property="og:description" content="Liste et administration des utilisateurs">
+    <meta property="og:type" content="website">
+    <title>Gestion des Utilisateurs | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/users')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Top Header Card -->
+        <div class="transition p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 surface">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 flex items-center justify-center text-xl chip">
+                    <svg class="ic ic-users-three font-bold" aria-hidden="true"><use href="/assets/icons.svg#users-three"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-slate-900 h-page">Gestion des Utilisateurs</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Supervisez les comptes clients, livreurs, agents textile et administrateurs</p>
+                </div>
+            </div>
+            <a th:href="@{/admin/users/new}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-semibold text-sm rounded-xl transition cursor-pointer btn">
+                <svg class="ic ic-user-plus" aria-hidden="true"><use href="/assets/icons.svg#user-plus"/></svg>
+                <span>Créer un nouvel utilisateur</span>
+            </a>
+        </div>
+
+        <!-- Alert Success Message -->
+        <div th:if="${successMessage}" class="p-4 rounded-2xl bg-leaf-50 border border-leaf-200/80 text-mat-800 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <p th:text="${successMessage}"></p>
+        </div>
+
+        <!-- Alert Error Message -->
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200/80 text-pin-700 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-warning text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <!-- Filter Card -->
+        <section aria-label="Filtres de recherche" class="transition p-6 surface">
+            <div class="flex items-center gap-2 mb-4">
+                <svg class="ic ic-funnel text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                <h2 class="text-slate-900 h-sub">Filtres de recherche</h2>
+            </div>
+
+            <form th:action="@{/admin/users}" method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label for="search" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-magnifying-glass mr-1" aria-hidden="true"><use href="/assets/icons.svg#magnifying-glass"/></svg> Recherche (Nom, Prénom, Email)
+                    </label>
+                    <input type="text" id="search" name="search" th:value="${search}" placeholder="Mots-clés..."
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div>
+                    <label for="type" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-user-gear mr-1" aria-hidden="true"><use href="/assets/icons.svg#user-gear"/></svg> Type d'utilisateur
+                    </label>
+                    <select id="type" name="type"
+                            class="w-full px-3.5 py-2 text-sm field">
+                        <option value="">Tous les types</option>
+                        <option value="ADMINISTRATEUR" th:selected="${type == 'ADMINISTRATEUR'}">Administrateur</option>
+                        <option value="CLIENT" th:selected="${type == 'CLIENT'}">Client</option>
+                        <option value="LIVREUR" th:selected="${type == 'LIVREUR'}">Livreur</option>
+                        <option value="UTILISATEUR_TEXTILE" th:selected="${type == 'UTILISATEUR_TEXTILE'}">Utilisateur Textile</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="actif" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-toggle-right mr-1" aria-hidden="true"><use href="/assets/icons.svg#toggle-right"/></svg> Statut
+                    </label>
+                    <select id="actif" name="actif"
+                            class="w-full px-3.5 py-2 text-sm field">
+                        <option value="">Tous</option>
+                        <option value="true" th:selected="${actif == true}">Actif</option>
+                        <option value="false" th:selected="${actif == false}">Inactif</option>
+                    </select>
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2 bg-mat-600 hover:bg-mat-700 text-white font-medium text-sm rounded-xl transition cursor-pointer btn">
+                        <svg class="ic ic-funnel" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                        <span>Filtrer</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Users List Table -->
+        <section aria-label="Liste des utilisateurs" class="transition overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="ic ic-user-list text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#user-list"/></svg>
+                    <h2 class="text-slate-900 h-sub">Liste des Utilisateurs</h2>
+                </div>
+                <span class="text-xs text-slate-400" th:text="${'Affichage page ' + (usersPage.number + 1) + ' sur ' + usersPage.totalPages}">Page 1 sur 1</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-6 py-4">ID</th>
+                            <th class="px-6 py-4">Nom</th>
+                            <th class="px-6 py-4">Prénom</th>
+                            <th class="px-6 py-4">Email</th>
+                            <th class="px-6 py-4">Téléphone</th>
+                            <th class="px-6 py-4">Type</th>
+                            <th class="px-6 py-4">Détail Rôle / Spécification</th>
+                            <th class="px-6 py-4">Statut</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr th:each="user : ${usersPage.content}" class="hover:bg-mat-50/30 transition-colors">
+                            <td class="px-6 py-4 tab-num text-xs font-bold text-slate-400" th:text="${user.id}">1</td>
+                            <td class="px-6 py-4 font-bold text-slate-900" th:text="${user.nom}">Nom</td>
+                            <td class="px-6 py-4 font-semibold text-slate-800" th:text="${user.prenom}">Prénom</td>
+                            <td class="px-6 py-4 text-mat-600 font-medium" th:text="${user.email}">Email</td>
+                            <td class="px-6 py-4 text-slate-600 text-xs" th:text="${user.telephone}">Téléphone</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex tag" th:text="${user.typeUtilisateur}" data-tone="brand" data-enum>Type</span>
+                            </td>
+                            <td class="px-6 py-4 text-xs font-semibold text-slate-600">
+                                <span th:if="${user.roleUtilisateur != null}" th:text="${user.roleUtilisateur}" data-enum>Rôle</span>
+                                <span th:if="${user.typeClient != null}" th:text="${user.typeClient}" data-enum>Type Client</span>
+                                <span th:if="${user.statutLivreur != null}" th:text="${user.statutLivreur}" data-enum>Statut Livreur</span>
+                                <span th:if="${user.niveauAcces != null}" th:text="${user.niveauAcces}">Niveau Accès</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span th:if="${user.actif}" class="inline-flex tag" data-tone="ok">Actif</span>
+                                <span th:if="${!user.actif}" class="inline-flex tag">Inactif</span>
+                            </td>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2 justify-end">
+                                    <a th:href="@{/admin/users/{id}(id=${user.id})}"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition btn">
+                                        <svg class="ic ic-eye" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg>
+                                        <span>Voir</span>
+                                    </a>
+                                    <a th:href="@{/admin/users/{id}/edit(id=${user.id})}"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 bg-mat-50 hover:bg-mat-100 text-mat-700 rounded-lg text-xs font-semibold transition border border-mat-100 btn">
+                                        <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg>
+                                        <span>Modifier</span>
+                                    </a>
+                                    <form th:if="${user.actif}" th:action="@{/admin/users/{id}/deactivate(id=${user.id})}" method="post" class="inline">
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 px-3 py-1.5 bg-pin-50 hover:bg-pin-100 text-pin-600 rounded-lg text-xs font-semibold transition border border-pin-200/60 cursor-pointer btn">
+                                            <svg class="ic ic-prohibit" aria-hidden="true"><use href="/assets/icons.svg#prohibit"/></svg>
+                                            <span>Désactiver</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${usersPage.content.empty}">
+                            <td colspan="9" class="px-6 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <svg class="ic ic-user-minus text-3xl text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#user-minus"/></svg>
+                                    <p class="font-medium text-sm">Aucun utilisateur trouvé.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500 font-medium" th:text="'Page ' + ${usersPage.number + 1} + ' sur ' + ${usersPage.totalPages}">Page 1 sur 1</p>
+                <div class="flex items-center gap-2">
+                    <a th:if="${usersPage.hasPrevious()}"
+                       th:href="@{/admin/users(page=${usersPage.number - 1}, search=${search}, type=${type}, actif=${actif})}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                        <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                        <span>Précédent</span>
+                    </a>
+                    <a th:if="${usersPage.hasNext()}"
+                       th:href="@{/admin/users(page=${usersPage.number + 1}, search=${search}, type=${type}, actif=${actif})}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                        <span>Suivant</span>
+                        <svg class="ic ic-caret-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

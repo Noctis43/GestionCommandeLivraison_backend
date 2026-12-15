@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="File d'attente du Contrôle Qualité pour l'Espace Contrôle Qualité.">
+    <meta property="og:title" content="File d'attente Contrôle Qualité">
+    <meta property="og:description" content="Liste des commandes textiles en attente d'inspection finale.">
+    <meta property="og:type" content="website">
+    <title>File d'attente Contrôle Qualité</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Top Portal Navigation Bar -->
+    <header th:replace="~{fragments/layout :: qualite('/qualite/queue')}"></header>
+
+    <!-- Main Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Page Heading -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <svg class="ic ic-list-checks text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#list-checks"/></svg>
+                    File d'attente du Contrôle Qualité
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">Commandes en fin de finition nécessitant une inspection de conformité.</p>
+            </div>
+        </div>
+
+        <!-- Inspection Queue Table Card -->
+        <section aria-label="Commandes en attente de contrôle" class="overflow-hidden surface">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-mat-500"></span>
+                    <h2 class="text-slate-800 h-sub">Commandes en attente de contrôle qualité</h2>
+                </div>
+                <span class="text-xs text-slate-500 font-medium" th:text="${queuePage.totalElements + ' lot(s) en attente'}">0 lot(s) en attente</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600">
+                    <thead class="bg-slate-50/80 text-xs font-bold text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th scope="col" class="px-6 py-3.5">Numéro</th>
+                            <th scope="col" class="px-6 py-3.5">Client</th>
+                            <th scope="col" class="px-6 py-3.5">Priorité</th>
+                            <th scope="col" class="px-6 py-3.5">Date Fin Finition</th>
+                            <th scope="col" class="px-6 py-3.5 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr th:each="item : ${queuePage.content}" class="hover:bg-slate-50/80 transition">
+                            <td class="px-6 py-4 font-bold text-slate-900 tab-num" th:text="${item.numero}">CT-0000</td>
+                            <td class="px-6 py-4 font-semibold text-slate-800" th:text="${item.clientNom != null ? item.clientNom : '-'}">Client X</td>
+                            <td class="px-6 py-4">
+                                <span th:if="${item.priorite == 'URGENTE' or item.priorite == 'HAUTE'}"
+                                      class="inline-flex items-center gap-1 tag" data-tone="bad">
+                                    <svg class="ic ic-fire text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#fire"/></svg>
+                                    <span th:text="${item.priorite}" data-enum>URGENTE</span>
+                                </span>
+                                <span th:if="${item.priorite == 'MOYENNE' or item.priorite == 'NORMALE'}"
+                                      class="inline-flex items-center gap-1 tag" data-tone="warn">
+                                    <svg class="ic ic-clock text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>
+                                    <span th:text="${item.priorite}" data-enum>NORMALE</span>
+                                </span>
+                                <span th:if="${item.priorite == 'BASSE'}"
+                                      class="inline-flex items-center gap-1 tag">
+                                    <svg class="ic ic-arrow-down text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#arrow-down"/></svg>
+                                    <span th:text="${item.priorite}" data-enum>BASSE</span>
+                                </span>
+                                <span th:if="${item.priorite != 'URGENTE' and item.priorite != 'HAUTE' and item.priorite != 'MOYENNE' and item.priorite != 'NORMALE' and item.priorite != 'BASSE'}"
+                                      class="inline-flex items-center gap-1 tag">
+                                    <span th:text="${item.priorite}" data-enum>-</span>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 tab-num text-xs text-slate-500" th:text="${item.dateFinFinition != null ? item.dateFinFinition : '-'}">2026-01-01</td>
+                            <td class="px-6 py-4 text-right">
+                                <a th:href="@{/qualite/{id}(id=${item.commandeTextileId})}"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-mat-600 hover:bg-mat-700 active:bg-mat-800 text-white transition btn">
+                                    <svg class="ic ic-magnifying-glass" aria-hidden="true"><use href="/assets/icons.svg#magnifying-glass"/></svg>
+                                    Inspecter
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${queuePage.isEmpty()}">
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <svg class="ic ic-check-square text-3xl text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#check-square"/></svg>
+                                    <p class="font-medium text-sm">Aucune commande en attente de contrôle qualité.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500">
+                    Page <span class="font-bold text-slate-800" th:text="${queuePage.number + 1}">1</span> sur <span class="font-bold text-slate-800" th:text="${queuePage.totalPages}">1</span>
+                </p>
+
+                <div class="flex items-center gap-2">
+                    <span th:if="${queuePage.hasPrevious()}">
+                        <a th:href="@{/qualite/queue(page=${queuePage.number - 1}, size=${queuePage.size})}"
+                           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1 btn">
+                            <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                            Précédent
+                        </a>
+                    </span>
+                    <span th:if="${queuePage.hasNext()}">
+                        <a th:href="@{/qualite/queue(page=${queuePage.number + 1}, size=${queuePage.size})}"
+                           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1 btn">
+                            Suivant
+                            <svg class="ic ic-caret-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                        </a>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Commandes Textiles | ExpressLog</title>
+    <!-- SEO & Open Graph -->
+    <meta name="description" content="Suivi de vos commandes de confections textiles sur-mesure en atelier.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Mes Commandes Textiles - Espace Client">
+    <meta property="og:description" content="Suivez l'avancement de la fabrication de vos produits textiles sur mesure.">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: client('/client/orders/production')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Banner -->
+        <section class="rounded-3xl p-6 md:p-8 text-white flex items-center justify-between bg-mat-900">
+            <div>
+                <span class="inline-flex items-center gap-2 mb-2 tag" data-tone="brand">
+                    <svg class="ic ic-scissors" aria-hidden="true"><use href="/assets/icons.svg#scissors"/></svg> Confection Sur Mesure
+                </span>
+                <h1 class="h-page">Mes Commandes Textiles (Atelier)</h1>
+                <p class="text-slate-300 text-sm mt-1">Suivez l'état de fabrication de vos vêtements et pièces sur-mesure pris en charge en atelier.</p>
+            </div>
+        </section>
+
+        <!-- Orders Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                        <svg class="ic ic-list-dashes text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#list-dashes"/></svg> Commandes en Atelier de Production
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Vos confections textiles personnalisées</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold border-b border-slate-200">
+                            <th class="py-3.5 px-6">Numéro</th>
+                            <th class="py-3.5 px-6">Date Commande</th>
+                            <th class="py-3.5 px-6">Livraison Prévue</th>
+                            <th class="py-3.5 px-6">Statut Production</th>
+                            <th class="py-3.5 px-6">Montant Total</th>
+                            <th class="py-3.5 px-6">Nombre de Lignes</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        <tr th:each="cmd : ${ordersPage.content}" class="hover:bg-slate-50 transition">
+                            <td class="py-4 px-6 tab-num font-bold text-mat-600" th:text="${cmd.numero}">NUM</td>
+                            <td class="py-4 px-6 text-slate-600" th:text="${cmd.dateCommande}">Date</td>
+                            <td class="py-4 px-6 text-slate-800 font-medium" th:text="${cmd.dateLivraisonPrevue}">Prevue</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center gap-1.5 tag" th:text="${cmd.statut}" data-tone="brand" data-enum>
+                                    CREEE
+                                </span>
+                            </td>
+                            <td class="py-4 px-6 font-extrabold text-slate-900" th:text="${cmd.montantTotal + ' €'}">0 €</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${cmd.lignes.size() + ' article(s)'}">0</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${ordersPage.content.empty}">
+                            <td colspan="6" class="py-12 text-center text-slate-500">
+                                <div class="max-w-xs mx-auto flex flex-col items-center">
+                                    <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3 text-2xl">
+                                        <svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg>
+                                    </div>
+                                    <p class="font-bold text-slate-700">Aucune commande textile</p>
+                                    <p class="text-xs text-slate-400 mt-1">Vous n'avez aucune commande textile sur mesure enregistrée.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="p-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-sm font-medium text-slate-600" th:text="'Page ' + ${ordersPage.number + 1} + ' sur ' + ${ordersPage.totalPages}">Page 1 sur 1</p>
+
+                <div class="flex items-center space-x-2">
+                    <a th:if="${ordersPage.hasPrevious()}"
+                       th:href="@{/client/orders/production(page=${ordersPage.number - 1})}"
+                       class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition flex items-center gap-2 btn">
+                        <svg class="ic ic-caret-left text-xs" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg> Précédent
+                    </a>
+                    <a th:if="${ordersPage.hasNext()}"
+                       th:href="@{/client/orders/production(page=${ordersPage.number + 1})}"
+                       class="px-4 py-2 bg-mat-600 hover:bg-mat-700 text-white font-semibold text-sm rounded-xl transition flex items-center gap-2 btn">
+                        Suivant <svg class="ic ic-caret-right text-xs" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+</body>
+</html>

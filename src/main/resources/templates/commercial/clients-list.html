@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Répertoire et gestion des clients pour l'Espace Commercial.">
+    <meta property="og:title" content="Gestion des Clients - Espace Commercial">
+    <meta property="og:description" content="Consulter la liste des clients, filtrer et créer de nouvelles commandes.">
+    <meta property="og:type" content="website">
+    <title>Gestion des Clients | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Portal Navigation Bar -->
+    <header th:replace="~{fragments/layout :: commercial('/commercial/clients')}"></header>
+
+    <!-- Main Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Header Title & Top CTA -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <svg class="ic ic-address-book text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#address-book"/></svg>
+                    Gestion des Clients
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">Répertoire complet des comptes particuliers et entreprises.</p>
+            </div>
+            <a th:href="@{/commercial/clients/new}"
+               class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 active:bg-mat-800 text-white font-semibold text-sm transition btn">
+                <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                Créer un nouveau client
+            </a>
+        </div>
+
+        <!-- Success & Error Banners -->
+        <div th:if="${successMessage}" class="p-4 rounded-2xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-center gap-3" role="alert">
+            <svg class="ic ic-check-circle text-mat-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}" class="font-medium text-sm"></span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200 text-pin-800 flex items-center gap-3" role="alert">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}" class="font-medium text-sm"></span>
+        </div>
+
+        <!-- Filter & Search Section -->
+        <section aria-label="Filtres de recherche" class="p-4 sm:p-6 surface">
+            <form th:action="@{/commercial/clients}" method="get" class="flex flex-col sm:flex-row items-center gap-4">
+                <label for="search" class="sr-only">Recherche client</label>
+                <div class="relative flex-grow w-full">
+                    
+                    <input type="text" id="search" name="search" th:value="${search}"
+                           placeholder="Rechercher par nom, email ou raison sociale..."
+                           class="w-full pl-10 pr-4 py-2.5 text-sm field">
+                </div>
+                <button type="submit"
+                        class="w-full sm:w-auto px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2 btn">
+                    <svg class="ic ic-funnel" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                    Rechercher
+                </button>
+            </form>
+        </section>
+
+        <!-- Directory Table Section -->
+        <section aria-label="Liste des clients" class="overflow-hidden surface">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-mat-500"></span>
+                    <h2 class="text-slate-800 h-sub">Répertoire Clients</h2>
+                </div>
+                <span class="text-xs text-slate-500 font-medium" th:text="${clientsPage.totalElements + ' client(s)'}">0 client(s)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600">
+                    <thead class="bg-slate-50/80 text-xs font-bold text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th scope="col" class="px-6 py-3.5">ID</th>
+                            <th scope="col" class="px-6 py-3.5">Nom</th>
+                            <th scope="col" class="px-6 py-3.5">Prénom</th>
+                            <th scope="col" class="px-6 py-3.5">Email</th>
+                            <th scope="col" class="px-6 py-3.5">Téléphone</th>
+                            <th scope="col" class="px-6 py-3.5">Type Client</th>
+                            <th scope="col" class="px-6 py-3.5">Raison Sociale</th>
+                            <th scope="col" class="px-6 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr th:each="c : ${clientsPage.content}" class="hover:bg-slate-50/80 transition">
+                            <td class="px-6 py-4 font-bold text-slate-900" th:text="${c.id}">1</td>
+                            <td class="px-6 py-4 font-semibold text-slate-800" th:text="${c.nom}">Nom</td>
+                            <td class="px-6 py-4" th:text="${c.prenom}">Prénom</td>
+                            <td class="px-6 py-4 text-slate-500" th:text="${c.email}">email@example.com</td>
+                            <td class="px-6 py-4 tab-num text-xs" th:text="${c.telephone}">+33 6 00 00 00 00</td>
+                            <td class="px-6 py-4">
+                                <span th:if="${c.typeClient == 'ENTREPRISE'}"
+                                      class="inline-flex items-center gap-1.5 tag" data-tone="info">
+                                    <svg class="ic ic-buildings text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#buildings"/></svg>
+                                    <span th:text="${c.typeClient}" data-enum>ENTREPRISE</span>
+                                </span>
+                                <span th:if="${c.typeClient != 'ENTREPRISE'}"
+                                      class="inline-flex items-center gap-1.5 tag" data-tone="ok">
+                                    <svg class="ic ic-user text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg>
+                                    <span th:text="${c.typeClient}" data-enum>PARTICULIER</span>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 italic text-slate-500" th:text="${c.raisonSociale != null ? c.raisonSociale : '-'}">Raison</td>
+                            <td class="px-6 py-4 text-right">
+                                <a th:href="@{/commercial/production-orders/new(clientId=${c.id})}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-mat-50 text-mat-700 hover:bg-mat-100 transition border border-mat-200/60 btn">
+                                    <svg class="ic ic-shopping-cart-simple" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart-simple"/></svg>
+                                    Passer une commande
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${clientsPage.content.empty}">
+                            <td colspan="8" class="px-6 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <svg class="ic ic-users text-3xl text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#users"/></svg>
+                                    <p class="font-medium text-sm">Aucun client trouvé.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500" th:text="'Page ' + ${clientsPage.number + 1} + ' sur ' + ${clientsPage.totalPages}">Page 1 sur 1</p>
+
+                <div class="flex items-center gap-2">
+                    <a th:if="${clientsPage.hasPrevious()}"
+                       th:href="@{/commercial/clients(page=${clientsPage.number - 1}, search=${search})}"
+                       class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1 btn">
+                        <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                        Précédent
+                    </a>
+                    <a th:if="${clientsPage.hasNext()}"
+                       th:href="@{/commercial/clients(page=${clientsPage.number + 1}, search=${search})}"
+                       class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1 btn">
+                        Suivant
+                        <svg class="ic ic-caret-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

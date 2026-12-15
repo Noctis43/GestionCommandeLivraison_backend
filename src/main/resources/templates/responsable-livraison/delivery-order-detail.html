@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Détail Commande ' + order.numero + ' - LogiFleet'}">Détail Commande - LogiFleet</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: livraison('/livraison/orders')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Back Link & Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <a th:href="@{/livraison/orders}" class="inline-flex items-center space-x-2 text-xs font-bold text-mat-600 hover:text-mat-800 mb-2">
+                    <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                    <span>Retour à la liste des commandes</span>
+                </a>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <span>Fiche Commande</span>
+                    <span class="px-3 py-1 bg-mat-50 text-mat-700 text-base font-bold rounded-lg border border-mat-200" th:text="${order.numero}">CMD-123</span>
+                </h1>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center space-x-3">
+                <a th:href="@{/livraison/orders/{id}/assignment(id=${order.id})}" class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm btn">
+                    <svg class="ic ic-user-gear" aria-hidden="true"><use href="/assets/icons.svg#user-gear"/></svg>
+                    <span>Gérer l'attribution</span>
+                </a>
+                <form th:action="@{/livraison/orders/{id}/cancel(id=${order.id})}" method="post" th:if="${order.statut.name() != 'LIVREE' and order.statut.name() != 'ANNULEE'}" class="inline">
+                    <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?');" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-pin-50 text-pin-700 hover:bg-pin-600 hover:text-white border border-pin-200 font-bold text-sm transition btn">
+                        <svg class="ic ic-prohibit" aria-hidden="true"><use href="/assets/icons.svg#prohibit"/></svg>
+                        <span>Annuler</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Alert Notifications -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}">Succès</span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-warning-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}">Erreur</span>
+        </div>
+
+        <!-- General Info Summary Cards -->
+        <section class="p-6 surface">
+            <h2 class="text-slate-400 mb-4 flex items-center gap-2 h-sub">
+                <svg class="ic ic-info text-mat-500" aria-hidden="true"><use href="/assets/icons.svg#info"/></svg>
+                <span>Informations Générales</span>
+            </h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Statut Actuel</span>
+                    <span class="font-extrabold text-mat-600 text-base mt-0.5 block" th:text="${order.statut}" data-enum>CREEE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Priorité</span>
+                    <span class="font-bold text-slate-800 mt-0.5 block" th:text="${order.priorite}" data-enum>NORMALE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Prix Total</span>
+                    <span class="font-bold text-slate-900 text-base mt-0.5 block" th:text="${order.prix + ' €'}">0.0 €</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Code Confirmation Client</span>
+                    <span class="tab-num font-bold text-mat-700 text-base mt-0.5 block" th:text="${order.codeConfirmation != null ? order.codeConfirmation : '-'}">123456</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Distance Estimée</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block" th:text="${order.distanceKm + ' km'}">0.0 km</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Poids Total</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block" th:text="${order.poidsTotal + ' kg'}">0.0 kg</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Volume Total</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block" th:text="${order.volumeTotal + ' m³'}">0.0 m³</span>
+                </div>
+                <div class="p-4 sm:col-span-2 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Adresse de Livraison</span>
+                    <span class="font-semibold text-slate-900 mt-0.5 block" th:text="${order.adresseLivraisonComplete}">123 Rue de la Paix, Paris</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colis Rattachés Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center space-x-2">
+                <svg class="ic ic-warehouse text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#warehouse"/></svg>
+                <h2 class="text-slate-900 h-sub">Colis Rattachés</h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-6">ID</th>
+                            <th class="py-3.5 px-6">Référence</th>
+                            <th class="py-3.5 px-6">Description</th>
+                            <th class="py-3.5 px-6">Poids (kg)</th>
+                            <th class="py-3.5 px-6">Volume (m³)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="pkg : ${packages}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-slate-900" th:text="${'#' + pkg.id}">#1</td>
+                            <td class="py-4 px-6 tab-num text-xs font-bold text-mat-600" th:text="${pkg.reference}">COL-123</td>
+                            <td class="py-4 px-6 text-slate-700" th:text="${pkg.description}">Description colis</td>
+                            <td class="py-4 px-6 font-semibold text-slate-900" th:text="${pkg.poids}">0.5</td>
+                            <td class="py-4 px-6 text-slate-700" th:text="${pkg.volume}">0.01</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(packages)}">
+                            <td colspan="5" class="py-8 px-6 text-center text-slate-400 font-medium">
+                                Aucun colis enregistré pour cette commande.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

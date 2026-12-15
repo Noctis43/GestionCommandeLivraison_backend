@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mon Historique et Statistiques de Livraison - Espace Livreur LogiExpress">
+    <meta property="og:title" content="Mon Historique - Livreur">
+    <meta property="og:description" content="Consultez l'historique complet de vos courses effectuées et vos performances globales.">
+    <meta property="og:type" content="website">
+    <title>Mon Historique | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation Bar -->
+    <header th:replace="~{fragments/layout :: livreur('/livreur/history')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Page Header -->
+        <section class="p-6 space-y-1 surface">
+            <div class="flex items-center gap-2 text-xs font-bold text-brand-600">
+                <svg class="ic ic-chart-line-up" aria-hidden="true"><use href="/assets/icons.svg#chart-line-up"/></svg>
+                <span>Bilan & Performance</span>
+            </div>
+            <h1 class="text-slate-900 h-page">Mon Historique et Statistiques</h1>
+            <p class="text-sm text-slate-500">Retrouvez le récapitulatif complet de vos livraisons finalisées et vos indicateurs clés.</p>
+        </section>
+
+        <!-- Global Stats Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+
+            <!-- Total Deliveries -->
+            <div class="p-6 flex items-center gap-4 surface">
+                <div class="w-14 h-14 flex items-center justify-center text-2xl shrink-0 chip">
+                    <svg class="ic ic-truck-trailer" aria-hidden="true"><use href="/assets/icons.svg#truck-trailer"/></svg>
+                </div>
+                <div class="space-y-0.5">
+                    <span class="text-xs font-bold text-slate-400">Livraisons Effectuées</span>
+                    <div class="text-2xl sm:text-3xl font-black text-slate-900 num" th:text="${stats.nombreLivraisonsEffectuees}">0</div>
+                </div>
+            </div>
+
+            <!-- Average Rating -->
+            <div class="p-6 flex items-center gap-4 surface">
+                <div class="w-14 h-14 flex items-center justify-center text-2xl shrink-0 chip chip-tape">
+                    <svg class="ic ic-star" aria-hidden="true"><use href="/assets/icons.svg#star"/></svg>
+                </div>
+                <div class="space-y-0.5">
+                    <span class="text-xs font-bold text-slate-400">Note Moyenne</span>
+                    <div class="text-2xl sm:text-3xl font-black text-slate-900 num">
+                        <span th:text="${stats.noteMoyenne}">5.0</span> <span class="text-sm font-semibold text-slate-400">/ 5.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Max Capacity -->
+            <div class="p-6 flex items-center gap-4 surface">
+                <div class="w-14 h-14 flex items-center justify-center text-2xl shrink-0 chip">
+                    <svg class="ic ic-barbell" aria-hidden="true"><use href="/assets/icons.svg#barbell"/></svg>
+                </div>
+                <div class="space-y-0.5">
+                    <span class="text-xs font-bold text-slate-400">Capacité Maximale</span>
+                    <div class="text-2xl sm:text-3xl font-black text-slate-900 num">
+                        <span th:text="${stats.capaciteMaximale}">100.0</span> <span class="text-sm font-semibold text-slate-400">kg</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Delivered Orders Table -->
+        <section class="overflow-hidden surface">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                    <svg class="ic ic-check-square-offset text-brand-600" aria-hidden="true"><use href="/assets/icons.svg#check-square-offset"/></svg>
+                    <span>Commandes Livrées</span>
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500">
+                            <th class="py-4 px-4 sm:px-6">Numéro</th>
+                            <th class="py-4 px-4 sm:px-6">Date Création</th>
+                            <th class="py-4 px-4 sm:px-6 text-center">Poids (kg)</th>
+                            <th class="py-4 px-4 sm:px-6 text-center">Volume (m³)</th>
+                            <th class="py-4 px-4 sm:px-6 text-right">Prix (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                        <tr th:each="order : ${deliveredOrders}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 sm:px-6">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 tab-num font-bold text-xs border border-slate-200" th:text="${order.numero}">CMD-123</span>
+                            </td>
+                            <td class="py-4 px-4 sm:px-6 text-slate-500 text-xs" th:text="${#temporals.format(order.dateCreation, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:00</td>
+                            <td class="py-4 px-4 sm:px-6 text-center tab-num text-xs" th:text="${order.poidsTotal}">10.0</td>
+                            <td class="py-4 px-4 sm:px-6 text-center tab-num text-xs" th:text="${order.volumeTotal}">0.5</td>
+                            <td class="py-4 px-4 sm:px-6 text-right tab-num font-bold text-slate-900">
+                                <span th:text="${order.prix}">50.0</span> €
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(deliveredOrders)}">
+                            <td colspan="5" class="py-12 px-4 text-center">
+                                <div class="max-w-sm mx-auto space-y-3">
+                                    <div class="w-12 h-12 mx-auto flex items-center justify-center text-xl chip">
+                                        <svg class="ic ic-clock-counter-clockwise" aria-hidden="true"><use href="/assets/icons.svg#clock-counter-clockwise"/></svg>
+                                    </div>
+                                    <p class="text-slate-600 font-semibold text-base">Aucune commande livrée pour le moment</p>
+                                    <p class="text-slate-400 text-xs">Vos livraisons terminées apparaîtront automatiquement ici.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi de Livraison | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: client('/client/orders/delivery')}"></header>
+
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Top Back Navigation & Title -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <a th:href="@{/client/orders/delivery}" class="inline-flex items-center gap-2 text-xs font-bold text-tape-600 hover:text-tape-700 mb-2">
+                    <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg> Retour à la liste des livraisons
+                </a>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    Suivi de Livraison : <span class="tab-num text-tape-600" th:text="${tracking.numeroCommande}">CMD-123</span>
+                </h1>
+            </div>
+
+            <div class="tag live text-sm" data-tone="tape">
+                <span>Statut actuel :</span>
+                <span th:text="${tracking.statutActuel}" data-enum>CREEE</span>
+            </div>
+        </div>
+
+        <!-- Confidential Security Code & Signature Card for Client -->
+        <section class="rounded-2xl p-6 text-white space-y-4 bg-mat-900 on-mat">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <svg class="ic ic-shield text-tape-400 text-xl" aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg>
+                    <h2 class="text-white h-sub">Vos Codes Secrètement Associés à Cette Commande</h2>
+                </div>
+                <span class="inline-flex tag" data-tone="warn">
+                    À communiquer au livreur au moment de la réception
+                </span>
+            </div>
+
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Pour valider la remise de votre colis, vous devez communiquer au livreur votre <strong>Code de confirmation (6 chiffres)</strong> ET votre <strong>Référence de signature</strong>. Si le livreur ne saisit pas ces valeurs exactes, la preuve de livraison sera rejetée par le système.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div class="bg-mat-800/70 p-4 rounded-lg text-center space-y-1">
+                    <span class="text-xs text-slate-400 font-bold block">Code de Confirmation (6 chiffres)</span>
+                    <span class="text-2xl sm:text-3xl tab-num font-black text-tape-400 block" th:text="${order.codeConfirmation != null ? order.codeConfirmation : '------'}">123456</span>
+                </div>
+
+                <div class="bg-mat-800/70 p-4 rounded-lg text-center space-y-1">
+                    <span class="text-xs text-slate-400 font-bold block">Référence de Signature Unique</span>
+                    <span class="text-2xl sm:text-3xl tab-num font-black text-tape-300 block" th:text="${order.referenceSignature != null ? order.referenceSignature : 'SIG-00000'}">SIG-12345</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progression : la route cousue (le statut réel pilote l'animation) -->
+        <section class="p-6 sm:p-8 surface" aria-labelledby="route-title">
+            <h2 id="route-title" class="mb-10 flex items-center gap-2 h-sub">
+                <svg class="ic ic-path text-mat-700" aria-hidden="true"><use href="/assets/icons.svg#path"/></svg> Progression de l'acheminement
+            </h2>
+
+            <div class="route" th:attr="data-status=${tracking.statutActuel}" data-status="CREEE">
+                <div class="route__track" aria-hidden="true">
+                    <span class="stitch"></span>
+                    <span class="stitch route__done"></span>
+                    <span class="route__truck"><svg class="ic ic-truck " aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg></span>
+                </div>
+                <ol class="route__stops">
+                    <li class="stop"><span class="stop__dot"></span><span>Commande créée</span></li>
+                    <li class="stop"><span class="stop__dot"></span><span>Prise en charge</span></li>
+                    <li class="stop"><span class="stop__dot"></span><span>En transit</span></li>
+                    <li class="stop"><span class="stop__dot"></span><span>Livrée</span></li>
+                </ol>
+                <p class="route__stopped mt-6 text-sm font-semibold text-pin-700" hidden>
+                    Cette livraison est au statut « <b></b> » : l'acheminement ne se poursuit pas.
+                </p>
+            </div>
+        </section>
+
+        <!-- Current Order Specs Cards Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 space-y-2 surface">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center font-bold chip chip-tape">
+                        <svg class="ic ic-barbell" aria-hidden="true"><use href="/assets/icons.svg#barbell"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-bold">Poids Total</p>
+                        <p class="text-lg font-extrabold text-slate-900" th:text="${order.poidsTotal + ' kg'}">0 kg</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-2 surface">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center font-bold chip">
+                        <svg class="ic ic-cube" aria-hidden="true"><use href="/assets/icons.svg#cube"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-bold">Volume Total</p>
+                        <p class="text-lg font-extrabold text-slate-900" th:text="${order.volumeTotal + ' m³'}">0 m³</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-2 surface">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center font-bold chip chip-bad">
+                        <svg class="ic ic-map-pin" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-bold">Adresse Destination</p>
+                        <p class="text-xs font-bold text-slate-800 truncate max-w-[200px]" th:text="${order.adresseLivraisonComplete}">Adresse</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tracking Timeline History -->
+        <section class="overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100">
+                <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                    <svg class="ic ic-clock-counter-clockwise text-tape-600" aria-hidden="true"><use href="/assets/icons.svg#clock-counter-clockwise"/></svg> Historique des Changements de Statut
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold border-b border-slate-200">
+                            <th class="py-3.5 px-6">Date & Heure</th>
+                            <th class="py-3.5 px-6">Ancien Statut</th>
+                            <th class="py-3.5 px-6">Nouveau Statut</th>
+                            <th class="py-3.5 px-6">Acteur</th>
+                            <th class="py-3.5 px-6">Commentaire</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        <tr th:each="h : ${tracking.historique}" class="hover:bg-slate-50 transition">
+                            <td class="py-3.5 px-6 tab-num text-xs text-slate-600" th:text="${h.dateChangement}">Date</td>
+                            <td class="py-3.5 px-6 text-slate-500 text-xs" th:text="${h.statutPrecedent != null ? h.statutPrecedent : '-'}" data-enum>Ancien</td>
+                            <td class="py-3.5 px-6 font-bold text-tape-700" th:text="${h.nouveauStatut}" data-enum>Nouveau</td>
+                            <td class="py-3.5 px-6 font-medium text-slate-800" th:text="${h.acteur != null ? h.acteur : 'Système'}">Acteur</td>
+                            <td class="py-3.5 px-6 text-slate-500 text-xs" th:text="${h.commentaire != null ? h.commentaire : '-'}">Commentaire</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

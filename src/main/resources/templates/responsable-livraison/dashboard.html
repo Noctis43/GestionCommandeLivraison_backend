@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord | ExpressLog</title>
+    <meta name="description" content="Tableau de bord de gestion de la flotte et des livraisons">
+    <meta property="og:title" content="Tableau de Bord - Responsable Livraison">
+    <meta property="og:description" content="Supervision en temps réel des commandes, livreurs, véhicules et incidents">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Top Navigation Header -->
+    <header th:replace="~{fragments/layout :: livraison('/livraison/dashboard')}"></header>
+
+    <!-- Main Content Area -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Page Welcome Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-white p-6 rounded-2xl border border-slate-800 bg-slate-900">
+            <div>
+                <h1 class="h-page">Tableau de Bord Logistique</h1>
+                <p class="text-slate-300 text-sm mt-1">Supervision globale de la flotte, des livraisons actives et du traitement des incidents.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center tag" data-tone="ok">
+                    <span class="w-2 h-2 rounded-full bg-mat-400 animate-ping mr-2"></span> System Active
+                </span>
+            </div>
+        </div>
+
+        <!-- Fleet KPI Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Indicateurs Clés de Flotte">
+            <!-- Available Deliverers Card -->
+            <div class="p-6 transition flex items-center justify-between surface">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 block">Livreurs Disponibles</span>
+                    <span class="text-3xl font-extrabold text-slate-900 mt-2 block num" th:text="${availableDeliverersCount}">0</span>
+                    <span class="text-xs text-mat-600 font-medium mt-1 inline-flex items-center">
+                        <svg class="ic ic-check-circle mr-1" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg> Opérationnels immédiatement
+                    </span>
+                </div>
+                <div class="w-14 h-14 flex items-center justify-center text-2xl chip">
+                    <svg class="ic ic-user-check" aria-hidden="true"><use href="/assets/icons.svg#user-check"/></svg>
+                </div>
+            </div>
+
+            <!-- Recent Orders Summary Card -->
+            <div class="p-6 transition flex items-center justify-between surface">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 block">Commandes Récentes</span>
+                    <span class="text-3xl font-extrabold text-slate-900 mt-2 block num" th:text="${#lists.size(recentOrders)}">0</span>
+                    <span class="text-xs text-mat-600 font-medium mt-1 inline-flex items-center">
+                        <svg class="ic ic-archive mr-1" aria-hidden="true"><use href="/assets/icons.svg#archive"/></svg> En cours de gestion
+                    </span>
+                </div>
+                <div class="w-14 h-14 flex items-center justify-center text-2xl chip">
+                    <svg class="ic ic-package" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg>
+                </div>
+            </div>
+
+            <!-- Active Incidents Summary Card -->
+            <div class="p-6 transition flex items-center justify-between sm:col-span-2 lg:col-span-1 surface">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 block">Incidents Signalés</span>
+                    <span class="text-3xl font-extrabold text-slate-900 mt-2 block num" th:text="${#lists.size(recentIncidents)}">0</span>
+                    <span class="text-xs text-tape-600 font-medium mt-1 inline-flex items-center">
+                        <svg class="ic ic-warning mr-1" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg> Traitement requis
+                    </span>
+                </div>
+                <div class="w-14 h-14 flex items-center justify-center text-2xl chip chip-tape">
+                    <svg class="ic ic-warning" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Active Incidents Alert Banner (If present) -->
+        <section th:if="${not #lists.isEmpty(recentIncidents)}" class="bg-tape-50 border border-tape-200 rounded-xl p-4 flex items-start gap-4 text-tape-800 animate-pulseGlow">
+            <div class="text-tape-600 text-xl pt-0.5">
+                <svg class="ic ic-bell-ringing" aria-hidden="true"><use href="/assets/icons.svg#bell-ringing"/></svg>
+            </div>
+            <div class="flex-1">
+                <h2 class="text-tape-900 h-sub">Attention : Incidents en attente de résolution</h2>
+                <p class="text-xs text-tape-700 mt-0.5">Des anomalies de livraison nécessitent une intervention proactive de votre part.</p>
+            </div>
+            <a th:href="@{/livraison/incidents}" class="text-xs font-bold px-3 py-1.5 bg-tape-600 text-white rounded-lg hover:bg-tape-700 transition btn">
+                Voir tous
+            </a>
+        </section>
+
+        <!-- Commandes Récentes Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-list-checks text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#list-checks"/></svg>
+                    <h2 class="text-slate-900 h-sub">Commandes de livraison récentes</h2>
+                </div>
+                <a th:href="@{/livraison/orders}" class="text-xs font-semibold text-mat-600 hover:text-mat-800 flex items-center gap-1">
+                    <span>Tout voir</span>
+                    <svg class="ic ic-arrow-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg>
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-6">Numéro</th>
+                            <th class="py-3.5 px-6">Statut</th>
+                            <th class="py-3.5 px-6">Priorité</th>
+                            <th class="py-3.5 px-6">Date Création</th>
+                            <th class="py-3.5 px-6">Prix (€)</th>
+                            <th class="py-3.5 px-6 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="order : ${recentOrders}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-slate-900" th:text="${order.numero}">CMD-123</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${order.statut}" data-tone="brand" data-enum>CREEE</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${order.priorite}" data-enum>NORMALE</span>
+                            </td>
+                            <td class="py-4 px-6 text-slate-600" th:text="${#temporals.format(order.dateCreation, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:00</td>
+                            <td class="py-4 px-6 font-semibold text-slate-900" th:text="${order.prix + ' €'}">0.0 €</td>
+                            <td class="py-4 px-6 text-right">
+                                <a th:href="@{/livraison/orders/{id}(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-50 text-mat-600 hover:bg-mat-600 hover:text-white transition btn">
+                                    <svg class="ic ic-eye" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg>
+                                    <span>Voir Détail</span>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentOrders)}">
+                            <td colspan="6" class="py-8 px-6 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-cube-transparent text-2xl mb-2 block text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#cube-transparent"/></svg>
+                                Aucune commande de livraison récente.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Incidents Ouverts Récents Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-warning text-tape-600" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                    <h2 class="text-slate-900 h-sub">Incidents Ouverts récents</h2>
+                </div>
+                <a th:href="@{/livraison/incidents}" class="text-xs font-semibold text-tape-600 hover:text-tape-800 flex items-center gap-1">
+                    <span>Tout voir</span>
+                    <svg class="ic ic-arrow-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg>
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-6">ID</th>
+                            <th class="py-3.5 px-6">Type</th>
+                            <th class="py-3.5 px-6">Date</th>
+                            <th class="py-3.5 px-6">Description</th>
+                            <th class="py-3.5 px-6">Commande</th>
+                            <th class="py-3.5 px-6 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="incident : ${recentIncidents}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-slate-900" th:text="${'#' + incident.id}">#1</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex tag" th:text="${incident.type}" data-tone="warn" data-enum>ADRESSE_INCORRECTE</span>
+                            </td>
+                            <td class="py-4 px-6 text-slate-600" th:text="${#temporals.format(incident.date, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:00</td>
+                            <td class="py-4 px-6 text-slate-700 max-w-xs truncate" th:text="${incident.description}">Description de l'incident</td>
+                            <td class="py-4 px-6 font-semibold text-slate-900" th:text="${incident.commandeNumero}">CMD-123</td>
+                            <td class="py-4 px-6 text-right">
+                                <a th:href="@{/livraison/incidents/{id}(id=${incident.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-tape-50 text-tape-700 hover:bg-tape-600 hover:text-white transition btn">
+                                    <svg class="ic ic-wrench" aria-hidden="true"><use href="/assets/icons.svg#wrench"/></svg>
+                                    <span>Traiter Incident</span>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentIncidents)}">
+                            <td colspan="6" class="py-8 px-6 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-seal-check text-2xl mb-2 block text-mat-400" aria-hidden="true"><use href="/assets/icons.svg#seal-check"/></svg>
+                                Aucun incident ouvert à signaler.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

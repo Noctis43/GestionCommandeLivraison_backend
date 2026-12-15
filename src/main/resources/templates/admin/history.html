@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Historique Global d'Activité - Administration Logistics">
+    <meta property="og:title" content="Historique Global d'Activité">
+    <meta property="og:description" content="Consultation et traçabilité des événements de production et livraison">
+    <meta property="og:type" content="website">
+    <title>Historique Global d'Activité | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/history')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Banner -->
+        <section aria-label="Aperçu historique" class="relative rounded-2xl p-6 sm:p-8 text-white overflow-hidden bg-slate-900">
+            
+            <div class="relative z-10 max-w-2xl">
+                <div class="inline-flex items-center gap-2 mb-3 tag" data-tone="brand">
+                    <svg class="ic ic-list-checks" aria-hidden="true"><use href="/assets/icons.svg#list-checks"/></svg> Traçabilité & Audits
+                </div>
+                <h1 class="h-page">Historique Global d'Activité</h1>
+                <p class="mt-2 text-slate-300 text-sm leading-relaxed">
+                    Consultez le journal complet des événements, des étapes de workflow de production aux changements de statut de livraison.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 1: Filters -->
+        <section aria-label="Filtres d'historique" class="transition p-6 surface">
+            <div class="flex items-center gap-2 mb-4">
+                <svg class="ic ic-funnel text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                <h2 class="text-slate-900 h-sub">Filtres d'historique</h2>
+            </div>
+
+            <form th:action="@{/admin/history}" method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div>
+                    <label for="debut" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-calendar-blank mr-1" aria-hidden="true"><use href="/assets/icons.svg#calendar-blank"/></svg> Date Début
+                    </label>
+                    <input type="date" id="debut" name="debut" th:value="${debut}"
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div>
+                    <label for="fin" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-calendar-check mr-1" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"/></svg> Date Fin
+                    </label>
+                    <input type="date" id="fin" name="fin" th:value="${fin}"
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div>
+                    <label for="type" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-tag-simple mr-1" aria-hidden="true"><use href="/assets/icons.svg#tag-simple"/></svg> Type d'Événement
+                    </label>
+                    <select id="type" name="type"
+                            class="w-full px-3.5 py-2 text-sm field">
+                        <option value="">Tous les types</option>
+                        <option value="ETAPE_WORKFLOW" th:selected="${type == 'ETAPE_WORKFLOW'}">Étape de Workflow Production</option>
+                        <option value="STATUT_COMMANDE" th:selected="${type == 'STATUT_COMMANDE'}">Statut de Commande Livraison</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="acteur" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-user-gear mr-1" aria-hidden="true"><use href="/assets/icons.svg#user-gear"/></svg> Acteur / Utilisateur
+                    </label>
+                    <input type="text" id="acteur" name="acteur" th:value="${acteur}" placeholder="Rechercher par nom..."
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-medium text-sm rounded-xl transition cursor-pointer btn">
+                        <svg class="ic ic-magnifying-glass" aria-hidden="true"><use href="/assets/icons.svg#magnifying-glass"/></svg>
+                        <span>Filtrer</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Section 2: History Log Table -->
+        <section aria-label="Journal des évènements" class="transition overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="ic ic-list-bullets text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#list-bullets"/></svg>
+                    <h2 class="text-slate-900 h-sub">Journal des Événements</h2>
+                </div>
+                <span class="text-xs text-slate-400" th:text="${'Affichage page ' + (historyPage.number + 1) + ' sur ' + historyPage.totalPages}">Page 1 sur 1</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-6 py-4">ID</th>
+                            <th class="px-6 py-4">Type Événement</th>
+                            <th class="px-6 py-4">Date &amp; Heure</th>
+                            <th class="px-6 py-4">Acteur</th>
+                            <th class="px-6 py-4">Ancien Statut</th>
+                            <th class="px-6 py-4">Nouveau Statut</th>
+                            <th class="px-6 py-4">Réf. Commande</th>
+                            <th class="px-6 py-4">Commentaire</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr th:each="entry : ${historyPage.content}" class="hover:bg-mat-50/30 transition-colors">
+                            <td class="px-6 py-4 tab-num text-xs font-bold text-slate-400" th:text="${entry.id}">1</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center gap-1.5 tag" th:text="${entry.type}" data-tone="brand" data-enum>TYPE</span>
+                            </td>
+                            <td class="px-6 py-4 text-xs font-medium text-slate-600 whitespace-nowrap" th:text="${entry.date}">Date</td>
+                            <td class="px-6 py-4 font-semibold text-slate-900" th:text="${entry.acteur}">Acteur</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600" th:text="${entry.ancienStatut}" data-enum>Ancien</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-leaf-50 text-mat-700 border border-leaf-200/60" th:text="${entry.nouveauStatut}" data-enum>Nouveau</span>
+                            </td>
+                            <td class="px-6 py-4 tab-num text-xs text-mat-600 font-semibold" th:text="${entry.referenceCommande}">CMD-123</td>
+                            <td class="px-6 py-4 text-slate-500 italic text-xs max-w-xs truncate" th:text="${entry.commentaire != null ? entry.commentaire : '-'}">Commentaire</td>
+                        </tr>
+                        <tr th:if="${historyPage.content.empty}">
+                            <td colspan="8" class="px-6 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <svg class="ic ic-tray text-3xl text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#tray"/></svg>
+                                    <p class="font-medium text-sm">Aucun événement d'historique trouvé.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500 font-medium" th:text="'Page ' + ${historyPage.number + 1} + ' sur ' + ${historyPage.totalPages}">Page 1 sur 1</p>
+                <div class="flex items-center gap-2">
+                    <a th:if="${historyPage.hasPrevious()}"
+                       th:href="@{/admin/history(page=${historyPage.number - 1}, debut=${debut}, fin=${fin}, type=${type}, acteur=${acteur})}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                        <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                        <span>Précédent</span>
+                    </a>
+                    <a th:if="${historyPage.hasNext()}"
+                       th:href="@{/admin/history(page=${historyPage.number + 1}, debut=${debut}, fin=${fin}, type=${type}, acteur=${acteur})}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                        <span>Suivant</span>
+                        <svg class="ic ic-caret-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

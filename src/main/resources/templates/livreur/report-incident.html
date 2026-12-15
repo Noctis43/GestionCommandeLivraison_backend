@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Déclaration d'Incident de Livraison - Espace Livreur LogiExpress">
+    <meta property="og:title" content="Déclarer un Incident - Livreur">
+    <meta property="og:description" content="Signalez rapidement tout problème ou avarie rencontré lors d'une livraison.">
+    <meta property="og:type" content="website">
+    <title>Déclarer un Incident | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation Bar -->
+    <header th:replace="~{fragments/layout :: livreur('/livreur/deliveries/current')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main max-w-3xl space-y-6 flex-1">
+
+        <!-- Emergency Contact Notice Banner -->
+        <section class="p-4 sm:p-5 rounded-2xl bg-pin-900 text-white border border-pin-800 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-pin-800 text-pin-300 flex items-center justify-center text-xl shrink-0">
+                <svg class="ic ic-phone-call animate-pulse" aria-hidden="true"><use href="/assets/icons.svg#phone-call"/></svg>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-white h-sub">Urgence Sécurité / Régulation Logistique</h3>
+                <p class="text-xs text-pin-200">
+                    En cas d'accident grave, d'agression ou de problème bloquant sur la voie publique, contactez immédiatement la centrale de régulation au <strong class="text-white underline tab-num">0800 123 456</strong>.
+                </p>
+            </div>
+        </section>
+
+        <!-- Flash Messages -->
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 flex items-start gap-3">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${errorMessage}">Erreur</div>
+        </div>
+
+        <!-- Page Header -->
+        <section class="p-6 space-y-1 surface">
+            <div class="flex items-center gap-2 text-xs font-bold text-pin-600">
+                <svg class="ic ic-warning" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                <span>Signalement Avarie / Retard</span>
+            </div>
+            <h1 class="text-slate-900 h-page">Déclarer un Incident de Livraison</h1>
+            <p class="text-sm text-slate-500">Transmettez les détails de l'anomalie constatée pour une prise en charge immédiate.</p>
+        </section>
+
+        <!-- Incident Form Card -->
+        <section class="p-6 sm:p-8 space-y-6 surface">
+            <form th:action="@{/livreur/incidents/new}" method="post" class="space-y-6">
+
+                <!-- Order Selection -->
+                <div class="space-y-2">
+                    <label for="commandeId" class="block text-sm font-semibold text-slate-800">
+                        Commande Concernée <span class="text-pin-500">*</span>
+                    </label>
+                    <div class="relative">
+                        
+                        <select id="commandeId" name="commandeId" required class="w-full pl-10 pr-10 py-3 text-sm appearance-none field">
+                            <option value="">-- Sélectionner la commande --</option>
+                            <option th:each="ord : ${activeOrders}" th:value="${ord.id}" th:text="${ord.numero + ' (' + ord.statut + ')'}" th:selected="${ord.id == selectedCommandeId}"></option>
+                        </select>
+                        
+                    </div>
+                </div>
+
+                <!-- Incident Type Selector / Severity Pills -->
+                <div class="space-y-2">
+                    <label for="type" class="block text-sm font-semibold text-slate-800">
+                        Type d'Incident / Nature de l'anomalie <span class="text-pin-500">*</span>
+                    </label>
+                    <div class="relative">
+                        
+                        <select id="type" name="type" required class="w-full pl-10 pr-10 py-3 text-sm appearance-none field">
+                            <option value="">-- Type d'incident --</option>
+                            <option th:each="t : ${typesIncident}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                        
+                    </div>
+                </div>
+
+                <!-- Detailed Description -->
+                <div class="space-y-2">
+                    <label for="description" class="block text-sm font-semibold text-slate-800">
+                        Description de l'incident <span class="text-pin-500">*</span>
+                    </label>
+                    <textarea id="description" name="description" rows="5" required placeholder="Décrivez précisément les circonstances de l'incident (ex: colis détérioré, adresse inassurable, refus client, véhicule en panne...)" class="w-full p-3 text-sm field"></textarea>
+                </div>
+
+                <!-- Photo Attachment Dropzone Visual Widget -->
+                <div class="space-y-2">
+                    <span class="block text-sm font-bold text-slate-800">Pièces Jointes / Photos de l'anomalie</span>
+                    <div class="border-2 border-dashed p-6 text-center hover:bg-slate-100/80 transition-colors cursor-pointer group surface-inset">
+                        <div class="w-12 h-12 mx-auto flex items-center justify-center text-xl group-hover:scale-110 transition-transform chip chip-bad">
+                            <svg class="ic ic-camera" aria-hidden="true"><use href="/assets/icons.svg#camera"/></svg>
+                        </div>
+                        <p class="mt-2 text-xs font-bold text-slate-700">Joindre des photos justificatives</p>
+                        <p class="text-[11px] text-slate-400">Prenez une photo nette du colis endommagé ou du motif de blocage</p>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" class="w-full py-4 bg-pin-600 hover:bg-pin-700 text-white font-extrabold text-base rounded-xl transition flex items-center justify-center gap-2 active:scale-95 min-h-[52px]">
+                        <svg class="ic ic-paper-plane-tilt text-lg" aria-hidden="true"><use href="/assets/icons.svg#paper-plane-tilt"/></svg>
+                        <span>Signaler l'Incident</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

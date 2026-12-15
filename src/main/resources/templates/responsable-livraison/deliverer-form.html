@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${deliverer == null ? 'Nouveau Livreur - LogiFleet' : 'Modifier Livreur - LogiFleet'}">Formulaire Livreur</title>
+    <meta name="description" content="Formulaire de création et d'édition de livreur">
+    <meta property="og:title" content="Gestion des Livreurs">
+    <meta property="og:description" content="Création et modification des profils chauffeurs et affectations de véhicules">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: livraison('/livraison/deliverers')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main max-w-4xl space-y-8 flex-1">
+
+        <!-- Back Row & Title -->
+        <div>
+            <a th:href="@{/livraison/deliverers}" class="inline-flex items-center space-x-2 text-xs font-bold text-mat-600 hover:text-mat-800 transition mb-2">
+                <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                <span>Retour à la liste des livreurs</span>
+            </a>
+            <h1 class="text-slate-900 h-page" th:text="${deliverer == null ? 'Création d\'un Nouveau Livreur' : 'Modification du Livreur'}">
+                Formulaire Livreur
+            </h1>
+        </div>
+
+        <!-- Error Notification -->
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-warning-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}">Erreur</span>
+        </div>
+
+        <!-- Form Card Container -->
+        <section class="overflow-hidden surface">
+            <div class="bg-slate-900 text-white p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-mat-600 flex items-center justify-center text-white text-lg font-bold">
+                        <svg class="ic ic-identification-card" aria-hidden="true"><use href="/assets/icons.svg#identification-card"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="h-section" th:text="${deliverer == null ? 'Informations Chauffeur' : 'Mise à jour des Informations Chauffeur'}">Informations Livreur</h2>
+                        <p class="text-xs text-slate-300">Complétez le profil opérationnel, la capacité d'emport et le rattachement véhicules/zones.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire Création -->
+            <form th:if="${deliverer == null}" th:action="@{/livraison/deliverers/new}" th:object="${userRequest}" method="post" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label for="nom" class="block text-xs font-semibold text-slate-700 mb-2">Nom * :</label>
+                        <input type="text" id="nom" th:field="*{nom}" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="prenom" class="block text-xs font-semibold text-slate-700 mb-2">Prénom * :</label>
+                        <input type="text" id="prenom" th:field="*{prenom}" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-xs font-semibold text-slate-700 mb-2">Email * :</label>
+                        <input type="email" id="email" th:field="*{email}" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="motDePasse" class="block text-xs font-semibold text-slate-700 mb-2">Mot de Passe * :</label>
+                        <input type="password" id="motDePasse" th:field="*{motDePasse}" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="telephone" class="block text-xs font-semibold text-slate-700 mb-2">Téléphone * :</label>
+                        <input type="text" id="telephone" th:field="*{telephone}" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="numeroPermis" class="block text-xs font-semibold text-slate-700 mb-2">Numéro de Permis :</label>
+                        <input type="text" id="numeroPermis" th:field="*{numeroPermis}" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="capaciteMaximale" class="block text-xs font-semibold text-slate-700 mb-2">Capacité Maximale (kg) * :</label>
+                        <input type="number" step="0.1" id="capaciteMaximale" th:field="*{capaciteMaximale}" required class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="vehiculeId" class="block text-xs font-semibold text-slate-700 mb-2">Véhicule Attribué :</label>
+                        <select id="vehiculeId" th:field="*{vehiculeId}" class="w-full px-4 py-2.5 text-sm field">
+                            <option value="">-- Aucun --</option>
+                            <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.immatriculation + ' (' + v.type + ')'}"></option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="zoneId" class="block text-xs font-semibold text-slate-700 mb-2">Zone Attribuée :</label>
+                        <select id="zoneId" th:field="*{zoneId}" class="w-full px-4 py-2.5 text-sm field">
+                            <option value="">-- Aucune --</option>
+                            <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.nom}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <a th:href="@{/livraison/deliverers}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition btn">
+                        Annuler
+                    </a>
+                    <button type="submit" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-user-plus" aria-hidden="true"><use href="/assets/icons.svg#user-plus"/></svg>
+                        <span>Créer le Livreur</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Formulaire Modification -->
+            <form th:if="${deliverer != null}" th:action="@{/livraison/deliverers/{id}/edit(id=${deliverer.id})}" th:object="${updateRequest}" method="post" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label for="numeroPermisEdit" class="block text-xs font-semibold text-slate-700 mb-2">Numéro de Permis :</label>
+                        <input type="text" id="numeroPermisEdit" th:field="*{numeroPermis}" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="capaciteMaximaleEdit" class="block text-xs font-semibold text-slate-700 mb-2">Capacité Maximale (kg) :</label>
+                        <input type="number" step="0.1" id="capaciteMaximaleEdit" th:field="*{capaciteMaximale}" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="vehiculeIdEdit" class="block text-xs font-semibold text-slate-700 mb-2">Véhicule Attribué :</label>
+                        <select id="vehiculeIdEdit" th:field="*{vehiculeId}" class="w-full px-4 py-2.5 text-sm field">
+                            <option value="">-- Aucun --</option>
+                            <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.immatriculation + ' (' + v.type + ')'}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="zoneIdEdit" class="block text-xs font-semibold text-slate-700 mb-2">Zone Attribuée :</label>
+                        <select id="zoneIdEdit" th:field="*{zoneId}" class="w-full px-4 py-2.5 text-sm field">
+                            <option value="">-- Aucune --</option>
+                            <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.nom}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <a th:href="@{/livraison/deliverers}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition btn">
+                        Annuler
+                    </a>
+                    <button type="submit" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-floppy-disk" aria-hidden="true"><use href="/assets/icons.svg#floppy-disk"/></svg>
+                        <span>Mettre à jour</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestion des Grilles Tarifaires - Admin Logistics">
+    <meta property="og:title" content="Gestion des Grilles Tarifaires">
+    <meta property="og:description" content="Liste et administration des grilles tarifaires">
+    <meta property="og:type" content="website">
+    <title>Gestion des Grilles Tarifaires | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/pricing-grids')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Top Header Card & Actions -->
+        <div class="transition p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 surface">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 flex items-center justify-center text-xl chip chip-tape">
+                    <svg class="ic ic-tag" aria-hidden="true"><use href="/assets/icons.svg#tag"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-slate-900 h-page">Gestion des Grilles Tarifaires</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Gérez les barèmes de calcul de livraison et les majorations par zone</p>
+                </div>
+            </div>
+            <a th:href="@{/admin/pricing-grids/new}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-semibold text-sm rounded-xl transition cursor-pointer btn">
+                <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                <span>Créer une grille tarifaire</span>
+            </a>
+        </div>
+
+        <!-- Alert Success Message -->
+        <div th:if="${successMessage}" class="p-4 rounded-2xl bg-leaf-50 border border-leaf-200/80 text-mat-800 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <p th:text="${successMessage}"></p>
+        </div>
+
+        <!-- Alert Error Message -->
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200/80 text-pin-700 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-warning text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <!-- Grids List Table -->
+        <section aria-label="Liste des grilles tarifaires" class="transition overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="ic ic-table text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#table"/></svg>
+                    <h2 class="text-slate-900 h-sub">Liste des Grilles Tarifaires</h2>
+                </div>
+                <span class="text-xs text-slate-400" th:text="${'Page ' + (gridsPage.number + 1) + ' sur ' + gridsPage.totalPages}">Page 1 sur 1</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-4 py-3.5">ID</th>
+                            <th class="px-4 py-3.5">Zone</th>
+                            <th class="px-4 py-3.5">Prix Base</th>
+                            <th class="px-4 py-3.5">Prix/km</th>
+                            <th class="px-4 py-3.5">Prix/kg</th>
+                            <th class="px-4 py-3.5">Prix/m³</th>
+                            <th class="px-4 py-3.5">Maj. Haute</th>
+                            <th class="px-4 py-3.5">Maj. Urg.</th>
+                            <th class="px-4 py-3.5">Date Effective</th>
+                            <th class="px-4 py-3.5">Statut</th>
+                            <th class="px-4 py-3.5">Admin</th>
+                            <th class="px-4 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr th:each="grid : ${gridsPage.content}" class="hover:bg-mat-50/30 transition-colors">
+                            <td class="px-4 py-4 tab-num text-xs font-bold text-slate-400" th:text="${grid.id}">1</td>
+                            <td class="px-4 py-4 font-semibold text-slate-900" th:text="${grid.zoneNom != null ? grid.zoneNom : 'Par défaut (Toutes zones)'}">Zone</td>
+                            <td class="px-4 py-4 font-medium text-slate-800" th:text="${grid.prixBase + ' €'}">0 €</td>
+                            <td class="px-4 py-4 text-slate-600" th:text="${grid.prixParKm + ' €'}">0 €</td>
+                            <td class="px-4 py-4 text-slate-600" th:text="${grid.prixParKg + ' €'}">0 €</td>
+                            <td class="px-4 py-4 text-slate-600" th:text="${grid.prixParM3 + ' €'}">0 €</td>
+                            <td class="px-4 py-4 text-tape-600 font-medium" th:text="${grid.majorationPrioriteHaute + ' €'}" data-enum>0 €</td>
+                            <td class="px-4 py-4 text-pin-600 font-medium" th:text="${grid.majorationPrioriteUrgente + ' €'}" data-enum>0 €</td>
+                            <td class="px-4 py-4 text-xs text-slate-500 whitespace-nowrap" th:text="${grid.dateEffective}">Date</td>
+                            <td class="px-4 py-4">
+                                <span th:if="${grid.active}" class="inline-flex tag" data-tone="ok">ACTIVE</span>
+                                <span th:if="${!grid.active}" class="inline-flex tag">INACTIVE</span>
+                            </td>
+                            <td class="px-4 py-4 text-xs font-medium text-slate-600" th:text="${grid.administrateurNomComplet}">Admin</td>
+                            <td class="px-4 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2 justify-end">
+                                    <a th:href="@{/admin/pricing-grids/{id}/edit(id=${grid.id})}"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 bg-mat-50 hover:bg-mat-100 text-mat-700 rounded-lg text-xs font-semibold transition border border-mat-100 btn">
+                                        <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg>
+                                        <span>Modifier</span>
+                                    </a>
+                                    <form th:if="${!grid.active}" th:action="@{/admin/pricing-grids/{id}/activate(id=${grid.id})}" method="post" class="inline">
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 px-3 py-1.5 bg-mat-50 hover:bg-mat-100 text-mat-700 rounded-lg text-xs font-semibold transition border border-mat-200/60 cursor-pointer btn">
+                                            <svg class="ic ic-power" aria-hidden="true"><use href="/assets/icons.svg#power"/></svg>
+                                            <span>Activer</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${gridsPage.content.empty}">
+                            <td colspan="12" class="px-6 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <svg class="ic ic-folder-open text-3xl text-slate-300" aria-hidden="true"><use href="/assets/icons.svg#folder-open"/></svg>
+                                    <p class="font-medium text-sm">Aucune grille tarifaire trouvée.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500 font-medium" th:text="'Page ' + ${gridsPage.number + 1} + ' sur ' + ${gridsPage.totalPages}">Page 1 sur 1</p>
+                <div class="flex items-center gap-2">
+                    <a th:if="${gridsPage.hasPrevious()}"
+                       th:href="@{/admin/pricing-grids(page=${gridsPage.number - 1})}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                        <svg class="ic ic-caret-left text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-left"/></svg>
+                        <span>Précédent</span>
+                    </a>
+                    <a th:if="${gridsPage.hasNext()}"
+                       th:href="@{/admin/pricing-grids(page=${gridsPage.number + 1})}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                        <span>Suivant</span>
+                        <svg class="ic ic-caret-right text-[10px]" aria-hidden="true"><use href="/assets/icons.svg#caret-right"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

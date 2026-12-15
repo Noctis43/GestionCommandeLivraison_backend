@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription | ExpressLog</title>
+    <meta name="description" content="Créez votre compte client pour gérer vos commandes et livraisons.">
+    <meta property="og:title" content="Inscription | ExpressLog">
+    <meta property="og:description" content="Créez votre compte client pour gérer vos commandes et livraisons.">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+<div class="auth">
+    <aside class="auth__panel on-mat" aria-label="ExpressLog">
+        <svg class="auth__thread" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+                <mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="1000">
+                    <path class="thread-mask" pathLength="1000" d="M130 290 C250 175 430 205 470 345 S360 510 520 540 S710 560 670 690" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+                </mask>
+            </defs>
+            <path d="M130 290 C250 175 430 205 470 345 S360 510 520 540 S710 560 670 690" fill="none" stroke="#EFC22E" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 13" mask="url(#reveal)"/>
+            <g transform="translate(130 290)"><g class="pin-a"><circle r="27" fill="#EFC22E"/><use href="/assets/icons.svg#t-shirt" x="-15" y="-15" width="30" height="30" fill="currentColor" style="color:#231B03"/></g></g>
+            <g transform="translate(670 690)"><g class="pin-b"><circle r="27" fill="#EFC22E"/><use href="/assets/icons.svg#house-line" x="-15" y="-15" width="30" height="30" fill="currentColor" style="color:#231B03"/></g></g>
+            <circle class="needle" r="7" fill="#F6F8F0" opacity="0">
+                <animate attributeName="opacity" from="0" to="1" dur="0.01s" begin="0.5s" fill="freeze"/>
+                <animateMotion path="M130 290 C250 175 430 205 470 345 S360 510 520 540 S710 560 670 690" begin="0.5s" dur="2.6s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.77 0 0.175 1"/>
+                <animate attributeName="opacity" from="1" to="0" dur="0.3s" begin="3.1s" fill="freeze"/>
+            </circle>
+        </svg>
+        <a class="brand" th:href="@{/login}" aria-label="ExpressLog"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Création de compte client</span></span></a>
+        <div>
+            <h1 class="auth__title"><span class="ln"><span style="--n:0">Votre</span></span><span class="ln"><span style="--n:1">première</span></span><span class="ln"><span style="--n:2">commande.</span></span></h1>
+            <p class="auth__lead">Créez votre espace personnel ou professionnel : catalogue, commandes textiles et suivi de livraison au même endroit.</p>
+        </div>
+    </aside>
+
+    <main id="main" class="auth__form">
+        <section class="auth__card" aria-labelledby="reg-title">
+            <h2 id="reg-title" class="h-section">Vos informations</h2>
+            <p class="mt-2 text-slate-600">Tous les champs marqués d'une étoile (*) sont obligatoires.</p>
+
+            <div th:if="${errorMessage}" role="alert" class="mt-6 flex items-start gap-3 rounded-lg p-4 text-sm bg-pin-50 text-pin-800">
+                <svg class="ic ic-warning-circle mt-0.5 text-lg shrink-0" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+                <p th:text="${errorMessage}"></p>
+            </div>
+
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post" class="mt-8 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="nom" class="block text-sm font-semibold mb-2">Nom *</label>
+                        <input type="text" id="nom" th:field="*{nom}" required autofocus placeholder="Dupont" autocomplete="family-name" class="field">
+                        <p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}" class="mt-1.5 flex items-center gap-1 text-xs font-medium text-pin-600"></p>
+                    </div>
+                    <div>
+                        <label for="prenom" class="block text-sm font-semibold mb-2">Prénom *</label>
+                        <input type="text" id="prenom" th:field="*{prenom}" required placeholder="Jean" autocomplete="given-name" class="field">
+                        <p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}" class="mt-1.5 flex items-center gap-1 text-xs font-medium text-pin-600"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-semibold mb-2">Adresse email *</label>
+                    <input type="email" id="email" th:field="*{email}" required placeholder="jean.dupont@exemple.com" autocomplete="email" class="field">
+                    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="mt-1.5 flex items-center gap-1 text-xs font-medium text-pin-600"></p>
+                </div>
+
+                <div>
+                    <label for="motDePasse" class="block text-sm font-semibold mb-2">Mot de passe *</label>
+                    <div class="relative">
+                        <input type="password" id="motDePasse" th:field="*{motDePasse}" required placeholder="••••••••" autocomplete="new-password" class="field pr-12">
+                        <button type="button" class="pwtoggle" data-toggle-pw="motDePasse" aria-pressed="false" aria-label="Afficher le mot de passe"><svg class="ic ic-eye " aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg></button>
+                    </div>
+                    <p th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}" class="mt-1.5 flex items-center gap-1 text-xs font-medium text-pin-600"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="telephone" class="block text-sm font-semibold mb-2">Téléphone *</label>
+                        <input type="text" id="telephone" th:field="*{telephone}" required placeholder="06 12 34 56 78" autocomplete="tel" class="field">
+                        <p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}" class="mt-1.5 flex items-center gap-1 text-xs font-medium text-pin-600"></p>
+                    </div>
+                    <div>
+                        <label for="type" class="block text-sm font-semibold mb-2">Type de client *</label>
+                        <select id="type" th:field="*{type}" required class="field">
+                            <option th:each="t : ${typesClient}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="raisonSociale" class="block text-sm font-semibold mb-2">Raison sociale <span class="font-normal text-slate-500">(si entreprise)</span></label>
+                    <input type="text" id="raisonSociale" th:field="*{raisonSociale}" placeholder="Nom de la société (optionnel)" autocomplete="organization" class="field">
+                </div>
+
+                <div>
+                    <label for="adresseFacturation" class="block text-sm font-semibold mb-2">Adresse de facturation</label>
+                    <textarea id="adresseFacturation" th:field="*{adresseFacturation}" rows="3" placeholder="123 Rue de la Paix, 75000 Paris" autocomplete="street-address" class="field"></textarea>
+                </div>
+
+                <button type="submit" class="btn w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-mat-600 hover:bg-mat-700 text-white font-semibold">
+                    <svg class="ic ic-user-plus " aria-hidden="true"><use href="/assets/icons.svg#user-plus"/></svg>
+                    <span>S'inscrire</span>
+                </button>
+            </form>
+
+            <p class="mt-8 text-sm text-slate-600">
+                Vous avez déjà un compte ?
+                <a th:href="@{/login}" class="inline-flex items-center gap-1 font-semibold text-mat-700 hover:underline">
+                    <span>Se connecter</span>
+                    <svg class="ic ic-arrow-right text-xs" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg>
+                </a>
+            </p>
+            <nav class="auth__legal" aria-label="Informations légales">
+                <a href="#">Politique de confidentialité</a>
+                <a href="#">Conditions d'utilisation</a>
+                <a href="#">Support</a>
+            </nav>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Véhicules | ExpressLog</title>
+    <meta name="description" content="Gestion de la flotte de véhicules de livraison, modèles, immatriculation et capacités">
+    <meta property="og:title" content="Gestion des Véhicules">
+    <meta property="og:description" content="Supervision des camions, camionnettes et véhicules de livraison">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: livraison('/livraison/vehicles')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Title Header -->
+        <div>
+            <h1 class="text-slate-900 h-page">Gestion du Parc de Véhicules</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Supervision de la flotte automobile, capacités de charge et statut de service.</p>
+        </div>
+
+        <!-- Banners -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}">Succès</span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-warning-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}">Erreur</span>
+        </div>
+
+        <!-- Add Vehicle Form Card -->
+        <section class="overflow-hidden surface">
+            <div class="bg-slate-900 text-white p-5 flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-mat-600 flex items-center justify-center text-white text-base font-bold">
+                    <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                </div>
+                <div>
+                    <h2 class="h-sub">Ajouter un Nouveau Véhicule</h2>
+                    <p class="text-xs text-slate-300">Enregistrez un véhicule dans la flotte opérationnelle.</p>
+                </div>
+            </div>
+
+            <form th:action="@{/livraison/vehicles}" th:object="${vehicleRequest}" method="post" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                        <label for="type" class="block text-xs font-semibold text-slate-700 mb-2">Type * :</label>
+                        <select id="type" th:field="*{type}" required class="w-full px-4 py-2.5 text-sm field">
+                            <option th:each="t : ${typesVehicule}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="immatriculation" class="block text-xs font-semibold text-slate-700 mb-2">Immatriculation * :</label>
+                        <input type="text" id="immatriculation" th:field="*{immatriculation}" required placeholder="Ex: AB-123-CD" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="marque" class="block text-xs font-semibold text-slate-700 mb-2">Marque * :</label>
+                        <input type="text" id="marque" th:field="*{marque}" required placeholder="Ex: Renault, Peugeot..." class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="modele" class="block text-xs font-semibold text-slate-700 mb-2">Modèle * :</label>
+                        <input type="text" id="modele" th:field="*{modele}" required placeholder="Ex: Master, Partner..." class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="capaciteChargeKg" class="block text-xs font-semibold text-slate-700 mb-2">Capacité Charge (kg) * :</label>
+                        <input type="number" step="0.1" id="capaciteChargeKg" th:field="*{capaciteChargeKg}" required placeholder="1200.0" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+
+                    <div>
+                        <label for="capaciteVolumeM3" class="block text-xs font-semibold text-slate-700 mb-2">Capacité Volume (m³) * :</label>
+                        <input type="number" step="0.01" id="capaciteVolumeM3" th:field="*{capaciteVolumeM3}" required placeholder="12.0" class="w-full px-4 py-2.5 text-sm field"/>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end pt-2">
+                    <button type="submit" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                        <span>Ajouter le Véhicule</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Vehicles Directory Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-truck text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg>
+                    <h2 class="text-slate-900 h-sub">Parc Automobile</h2>
+                </div>
+                <span class="inline-flex tag" th:text="${vehiclesPage.totalElements + ' véhicules'}">0 véhicules</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-4">ID</th>
+                            <th class="py-3.5 px-4">Type</th>
+                            <th class="py-3.5 px-4">Immatriculation</th>
+                            <th class="py-3.5 px-4">Marque & Modèle</th>
+                            <th class="py-3.5 px-4">Capacité Charge (kg)</th>
+                            <th class="py-3.5 px-4">Capacité Volume (m³)</th>
+                            <th class="py-3.5 px-4">En Service</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="veh : ${vehiclesPage.content}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900" th:text="${'#' + veh.id}">#1</td>
+                            <td class="py-4 px-4 font-semibold text-slate-800" th:text="${veh.type}" data-enum>CAMIONNETTE</td>
+                            <td class="py-4 px-4">
+                                <span class="tab-num text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200" th:text="${veh.immatriculation}">AB-123-CD</span>
+                            </td>
+                            <td class="py-4 px-4 text-slate-800" th:text="${veh.marque + ' ' + veh.modele}">Renault Master</td>
+                            <td class="py-4 px-4 font-bold text-slate-900" th:text="${veh.capaciteChargeKg}">1200.0</td>
+                            <td class="py-4 px-4 font-semibold text-slate-700" th:text="${veh.capaciteVolumeM3}">12.0</td>
+                            <td class="py-4 px-4">
+                                <span th:if="${veh.enService}" class="inline-flex tag" data-tone="ok">
+                                    <svg class="ic ic-check-circle mr-1" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>Oui
+                                </span>
+                                <span th:if="${!veh.enService}" class="inline-flex tag" data-tone="bad">
+                                    <svg class="ic ic-x-circle mr-1" aria-hidden="true"><use href="/assets/icons.svg#x-circle"/></svg>Non
+                                </span>
+                            </td>
+                        </tr>
+                        <tr th:if="${vehiclesPage.totalElements == 0}">
+                            <td colspan="8" class="py-8 px-4 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-truck text-2xl text-slate-300 block mb-2" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg>
+                                Aucun véhicule enregistré.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

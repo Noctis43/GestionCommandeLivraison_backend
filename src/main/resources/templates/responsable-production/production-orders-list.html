@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Liste Commandes | ExpressLog</title>
+    <meta name="description" content="Catalogue complet des ordres de fabrication textile avec filtres et recherche">
+    <meta property="og:title" content="Commandes Textiles">
+    <meta property="og:description" content="Gestion globale et filtres des commandes de production textile">
+    <meta property="og:type" content="website">
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: production('/production/orders')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Header -->
+        <div>
+            <h1 class="text-slate-900 h-page">Master Liste des Commandes Textiles</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Recherche, filtrage par statut et accès direct au workflow des ateliers.</p>
+        </div>
+
+        <!-- Filter Card -->
+        <section class="p-5 surface">
+            <form th:action="@{/production/orders}" method="get" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label for="search" class="block text-xs font-semibold text-slate-600 mb-1.5">Rechercher (N°, Client) :</label>
+                    <input type="text" id="search" name="search" th:value="${search}" placeholder="N° de commande ou client..." class="w-full px-4 py-2.5 text-sm field"/>
+                </div>
+
+                <div>
+                    <label for="statut" class="block text-xs font-semibold text-slate-600 mb-1.5">Statut Production :</label>
+                    <select id="statut" name="statut" class="w-full px-4 py-2.5 text-sm field">
+                        <option value="">-- Tous les statuts --</option>
+                        <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}" th:selected="${st == selectedStatut}">CREEE</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition inline-flex items-center justify-center space-x-2 btn">
+                        <svg class="ic ic-funnel" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                        <span>Filtrer</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Orders Master Table Card -->
+        <section class="overflow-hidden surface">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="ic ic-warehouse text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#warehouse"/></svg>
+                    <h2 class="text-slate-900 h-sub">Registre Global Fabrication</h2>
+                </div>
+                <span class="inline-flex tag" th:text="${ordersPage.totalElements + ' commandes'}">0 commandes</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                            <th class="py-3.5 px-4">Numéro</th>
+                            <th class="py-3.5 px-4">Date Commande</th>
+                            <th class="py-3.5 px-4">Livraison Prévue</th>
+                            <th class="py-3.5 px-4">Priorité</th>
+                            <th class="py-3.5 px-4">Statut</th>
+                            <th class="py-3.5 px-4">Montant Total</th>
+                            <th class="py-3.5 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium">
+                        <tr th:each="order : ${ordersPage.content}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-mat-600" th:text="${order.numero}">CT-0000</td>
+                            <td class="py-4 px-4 tab-num text-xs text-slate-600" th:text="${order.dateCommande}">2026-01-01</td>
+                            <td class="py-4 px-4 tab-num text-xs font-bold text-slate-800" th:text="${order.dateLivraisonPrevue}">2026-01-15</td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex tag" th:text="${order.priorite}" data-enum>NORMALE</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex tag" th:text="${order.statut}" data-tone="brand" data-enum>CREEE</span>
+                            </td>
+                            <td class="py-4 px-4 font-bold text-slate-900" th:text="${order.montantTotal + ' €'}">0.00 €</td>
+                            <td class="py-4 px-4 text-right space-x-1">
+                                <a th:href="@{/production/orders/{id}(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-50 text-mat-600 hover:bg-mat-600 hover:text-white transition btn">
+                                    <svg class="ic ic-eye" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg>
+                                    <span>Détails</span>
+                                </a>
+                                <a th:if="${order.statut != T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).LIVREE}" th:href="@{/production/orders/{id}/edit(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition btn">
+                                    <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg>
+                                    <span>Modifier</span>
+                                </a>
+                                <a th:href="@{/production/workflow/{id}(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition btn">
+                                    <svg class="ic ic-tree-structure" aria-hidden="true"><use href="/assets/icons.svg#tree-structure"/></svg>
+                                    <span>Workflow</span>
+                                </a>
+                                <a th:href="@{/production/orders/{id}/delivery-status(id=${order.id})}" class="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-mat-50 text-mat-700 hover:bg-mat-600 hover:text-white transition btn">
+                                    <svg class="ic ic-truck" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg>
+                                    <span>Livraison</span>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${ordersPage.isEmpty()}">
+                            <td colspan="7" class="py-8 px-4 text-center text-slate-400 font-medium">
+                                <svg class="ic ic-tray text-2xl text-slate-300 block mb-2" aria-hidden="true"><use href="/assets/icons.svg#tray"/></svg>
+                                Aucune commande trouvée.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 font-medium">
+                <div>
+                    <span>Page <strong th:text="${ordersPage.number + 1}">1</strong> sur <strong th:text="${ordersPage.totalPages}">1</strong></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <a th:if="${ordersPage.hasPrevious()}" th:href="@{/production/orders(page=${ordersPage.number - 1}, size=${ordersPage.size}, statut=${selectedStatut}, search=${search})}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition btn">
+                        Précédent
+                    </a>
+                    <a th:if="${ordersPage.hasNext()}" th:href="@{/production/orders(page=${ordersPage.number + 1}, size=${ordersPage.size}, statut=${selectedStatut}, search=${search})}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition btn">
+                        Suivant
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

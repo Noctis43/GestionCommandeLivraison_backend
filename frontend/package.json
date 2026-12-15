@@ -1,0 +1,15 @@
+{
+  "name": "expresslog-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pipeline front (Tailwind compilé, icônes, polices) pour les templates Thymeleaf",
+  "scripts": {
+    "build": "node scripts/build-icons.mjs && tailwindcss -c tailwind.config.js -i src/input.css -o ../src/main/resources/static/assets/css/app.css --minify",
+    "watch": "tailwindcss -c tailwind.config.js -i src/input.css -o ../src/main/resources/static/assets/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.1.0",
+    "@phosphor-icons/core": "^2.1.1",
+    "tailwindcss": "^3.4.17"
+  }
+}

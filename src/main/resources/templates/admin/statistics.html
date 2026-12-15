@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Statistiques et Rapports d'Activité - Admin Logistics">
+    <meta property="og:title" content="Statistiques et Rapports">
+    <meta property="og:description" content="Analyse financière, de production textile et de livraison">
+    <meta property="og:type" content="website">
+    <title>Statistiques et Rapports | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/statistics')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-8 flex-1">
+
+        <!-- Banner -->
+        <section aria-label="Rapports d'activité" class="relative rounded-2xl p-6 sm:p-8 text-white overflow-hidden bg-mat-950">
+            
+            <div class="relative z-10 max-w-2xl">
+                <div class="inline-flex items-center gap-2 mb-3 tag" data-tone="brand">
+                    <svg class="ic ic-chart-bar-horizontal" aria-hidden="true"><use href="/assets/icons.svg#chart-bar-horizontal"/></svg> Rapports d'Activité
+                </div>
+                <h1 class="h-page">Statistiques et Rapports d'Activité</h1>
+                <p class="mt-2 text-mat-100 text-sm leading-relaxed">
+                    Analysez les performances financières, la chaîne de production textile et l'efficacité de la flotte de livraison selon vos filtres.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 1: Filters -->
+        <section aria-label="Filtres de période" class="transition p-6 surface">
+            <div class="flex items-center gap-2 mb-4">
+                <svg class="ic ic-sliders-horizontal text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#sliders-horizontal"/></svg>
+                <h2 class="text-slate-900 h-sub">Filtres de Période et Filtres Métier</h2>
+            </div>
+
+            <form th:action="@{/admin/statistics}" method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div>
+                    <label for="debut" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-calendar-blank mr-1" aria-hidden="true"><use href="/assets/icons.svg#calendar-blank"/></svg> Date de Début
+                    </label>
+                    <input type="date" id="debut" name="debut" th:value="${debut}"
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div>
+                    <label for="fin" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-calendar-check mr-1" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"/></svg> Date de Fin
+                    </label>
+                    <input type="date" id="fin" name="fin" th:value="${fin}"
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div>
+                    <label for="livreurId" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-truck mr-1" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg> Livreur
+                    </label>
+                    <select id="livreurId" name="livreurId"
+                            class="w-full px-3.5 py-2 text-sm field">
+                        <option value="">Tous les livreurs</option>
+                        <option th:each="l : ${livreurs}" th:value="${l.id}" th:text="${l.prenom + ' ' + l.nom}" th:selected="${l.id == selectedLivreurId}"></option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="zoneId" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        <svg class="ic ic-map-pin-line mr-1" aria-hidden="true"><use href="/assets/icons.svg#map-pin-line"/></svg> Zone
+                    </label>
+                    <select id="zoneId" name="zoneId"
+                            class="w-full px-3.5 py-2 text-sm field">
+                        <option value="">Toutes les zones</option>
+                        <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.nom}" th:selected="${z.id == selectedZoneId}"></option>
+                    </select>
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-medium text-sm rounded-xl transition cursor-pointer btn">
+                        <svg class="ic ic-funnel" aria-hidden="true"><use href="/assets/icons.svg#funnel"/></svg>
+                        <span>Appliquer les filtres</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Section 2: Financial Stats -->
+        <section aria-label="Statistiques financières" class="transition overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center chip chip-tape">
+                        <svg class="ic ic-coins text-lg" aria-hidden="true"><use href="/assets/icons.svg#coins"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-slate-900 h-sub">Statistiques Financières &amp; Chiffre d'Affaires</h2>
+                        <p class="text-xs text-slate-500">Revenus générés par l'activité textile et livraison</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-6 py-4">Période</th>
+                            <th class="px-6 py-4">CA Textile</th>
+                            <th class="px-6 py-4">CA Livraison</th>
+                            <th class="px-6 py-4">Chiffre d'Affaires Total</th>
+                            <th class="px-6 py-4">Panier Moyen</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr class="hover:bg-tape-50/20 transition-colors">
+                            <td class="px-6 py-5 font-semibold text-slate-900" th:text="${revStats.periodeDebut + ' au ' + revStats.periodeFin}">Période</td>
+                            <td class="px-6 py-5 font-medium text-mat-700" th:text="${revStats.chiffreAffairesTextile + ' €'}">0 €</td>
+                            <td class="px-6 py-5 font-medium text-mat-700" th:text="${revStats.chiffreAffairesLivraison + ' €'}">0 €</td>
+                            <td class="px-6 py-5 font-extrabold text-tape-600 text-base" th:text="${revStats.chiffreAffairesTotal + ' €'}">0 €</td>
+                            <td class="px-6 py-5 font-semibold text-slate-800" th:text="${revStats.panierMoyen + ' €'}">0 €</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 3: Production Stats -->
+        <section aria-label="Statistiques de production" class="transition overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center chip">
+                        <svg class="ic ic-factory text-lg" aria-hidden="true"><use href="/assets/icons.svg#factory"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-slate-900 h-sub">Statistiques de Production Textile</h2>
+                        <p class="text-xs text-slate-500">Volumétrie, délais et taux de conformité textile</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-6 py-4">Total Commandes</th>
+                            <th class="px-6 py-4">Produits Fabriqués</th>
+                            <th class="px-6 py-4">Délai Moyen Production</th>
+                            <th class="px-6 py-4">Taux de Conformité</th>
+                            <th class="px-6 py-4">Commandes en Retard</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr class="hover:bg-mat-50/20 transition-colors">
+                            <td class="px-6 py-5 font-bold text-slate-900" th:text="${prodStats.totalCommandes}">0</td>
+                            <td class="px-6 py-5 font-medium text-slate-800" th:text="${prodStats.totalProduitsProduits}">0</td>
+                            <td class="px-6 py-5 font-medium text-mat-700" th:text="${prodStats.delaiMoyenProductionJours + ' jours'}">0</td>
+                            <td class="px-6 py-5 font-bold text-mat-600" th:text="${prodStats.tauxConformite + ' %'}">0 %</td>
+                            <td class="px-6 py-5 font-extrabold text-pin-600" th:text="${prodStats.commandesEnRetard}">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 4: Delivery Stats -->
+        <section aria-label="Statistiques de livraison" class="transition overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center chip">
+                        <svg class="ic ic-truck-trailer text-lg" aria-hidden="true"><use href="/assets/icons.svg#truck-trailer"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-slate-900 h-sub">Statistiques de Livraison &amp; Transport</h2>
+                        <p class="text-xs text-slate-500">Performances logistiques, distances et délais</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-6 py-4">Total Livraisons</th>
+                            <th class="px-6 py-4">Livraisons Réussies</th>
+                            <th class="px-6 py-4">Livraisons Échouées</th>
+                            <th class="px-6 py-4">Taux de Réussite</th>
+                            <th class="px-6 py-4">Distance Totale</th>
+                            <th class="px-6 py-4">Délai Moyen Livraison</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr class="hover:bg-leaf-50/20 transition-colors">
+                            <td class="px-6 py-5 font-bold text-slate-900" th:text="${delivStats.totalLivraisons}">0</td>
+                            <td class="px-6 py-5 font-semibold text-mat-600" th:text="${delivStats.livraisonsReussies}">0</td>
+                            <td class="px-6 py-5 font-semibold text-pin-600" th:text="${delivStats.livraisonsEchouees}">0</td>
+                            <td class="px-6 py-5 font-bold text-mat-700" th:text="${delivStats.tauxReussite + ' %'}">0 %</td>
+                            <td class="px-6 py-5 font-medium text-slate-800" th:text="${delivStats.distanceTotaleKm + ' km'}">0 km</td>
+                            <td class="px-6 py-5 font-medium text-slate-800" th:text="${delivStats.delaiMoyenLivraisonMinutes + ' min'}">0 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+</body>
+</html>

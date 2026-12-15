@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Saisie de la Preuve de Livraison - Espace Livreur LogiExpress">
+    <title>Preuve de Livraison | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation Bar -->
+    <header th:replace="~{fragments/layout :: livreur('/livreur/deliveries/current')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main max-w-3xl space-y-6 flex-1">
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-start gap-3">
+            <svg class="ic ic-check-circle text-mat-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${successMessage}">Succès</div>
+        </div>
+
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 flex items-start gap-3">
+            <svg class="ic ic-warning-circle text-pin-500 text-lg mt-0.5" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <div class="flex-grow font-medium text-sm" th:text="${errorMessage}">Erreur</div>
+        </div>
+
+        <!-- Page Header -->
+        <section class="p-6 space-y-2 surface">
+            <div class="flex items-center gap-2 text-xs font-bold text-mat-600">
+                <svg class="ic ic-signature" aria-hidden="true"><use href="/assets/icons.svg#signature"/></svg>
+                <span>Saisie Obligatoire des Codes Client</span>
+            </div>
+            <h1 class="text-slate-900 h-page">
+                Preuve de Livraison — Commande <span class="tab-num text-mat-600" th:text="${order.numero}">CMD-123</span>
+            </h1>
+            <p class="text-sm text-slate-500">Demandez au destinataire son code de confirmation à 6 chiffres ET sa référence de signature unique affichés sur son compte client.</p>
+        </section>
+
+        <!-- Form Card -->
+        <section class="p-6 sm:p-8 space-y-6 surface">
+            <form th:action="@{/livreur/proof-of-delivery/{id}(id=${order.id})}" th:object="${proofRequest}" method="post" class="space-y-6">
+
+                <!-- Recipient Name Input -->
+                <div class="space-y-2">
+                    <label for="nomReceptionnaire" class="block text-sm font-semibold text-slate-800">
+                        Nom du Réceptionnaire <span class="text-pin-500">*</span>
+                    </label>
+                    <div class="relative">
+                        
+                        <input type="text" id="nomReceptionnaire" th:field="*{nomReceptionnaire}" required placeholder="Ex: Jean Dupont" class="w-full pl-10 pr-4 py-3 text-sm field">
+                    </div>
+                </div>
+
+                <!-- Code Confirmation Input (6 digits) -->
+                <div class="space-y-2">
+                    <label for="codeConfirmation" class="block text-sm font-semibold text-slate-800">
+                        Code de Confirmation Client (6 chiffres) <span class="text-pin-500">*</span>
+                    </label>
+                    <div class="relative">
+                        
+                        <input type="text" id="codeConfirmation" th:field="*{codeConfirmation}" required placeholder="Ex: 123456" maxlength="10" class="w-full pl-10 pr-4 py-3 text-sm tab-num field">
+                    </div>
+                    <p class="text-xs text-slate-400">Code à 6 chiffres affiché sur l'écran du client.</p>
+                </div>
+
+                <!-- Signature Reference Input (Client's signature reference code) -->
+                <div class="space-y-2">
+                    <label for="signatureUrl" class="block text-sm font-semibold text-slate-800">
+                        Référence de Signature Unique du Client <span class="text-pin-500">*</span>
+                    </label>
+                    <div class="relative">
+                        
+                        <input type="text" id="signatureUrl" th:field="*{signatureUrl}" required placeholder="Ex: SIG-12345" class="w-full pl-10 pr-4 py-3 text-sm tab-num field">
+                    </div>
+                    <p class="text-xs text-slate-400">Référence unique de signature (ex: SIG-12345) affichée sur le compte client.</p>
+                </div>
+
+                <!-- Comment Input -->
+                <div class="space-y-2">
+                    <label for="commentaire" class="block text-sm font-semibold text-slate-800">
+                        Commentaires / Remarques
+                    </label>
+                    <textarea id="commentaire" th:field="*{commentaire}" rows="3" placeholder="Remarques éventuelles..." class="w-full p-3 text-sm field"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" class="w-full py-4 bg-mat-600 hover:bg-mat-700 text-white font-extrabold text-base rounded-xl transition flex items-center justify-center gap-2">
+                        <svg class="ic ic-check-circle text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                        <span>Enregistrer et Valider la Livraison</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+</body>
+</html>

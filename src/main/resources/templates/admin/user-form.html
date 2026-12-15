@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Formulaire Utilisateur - Administration Logistics">
+    <meta property="og:title" content="Formulaire Utilisateur">
+    <meta property="og:description" content="Création ou modification d'un utilisateur du système">
+    <meta property="og:type" content="website">
+    <title th:text="${userId != null} ? 'Modifier l\'utilisateur' : 'Créer un utilisateur'">Formulaire Utilisateur</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/users')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main max-w-4xl space-y-6 flex-1">
+
+        <!-- Top Header Card -->
+        <div class="transition p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 surface">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 flex items-center justify-center text-xl chip">
+                    <svg class="ic ic-user-plus" aria-hidden="true"><use href="/assets/icons.svg#user-plus"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-slate-900 h-page"
+                        th:text="${userId != null} ? 'Modifier l\'utilisateur #' + ${userId} : 'Créer un nouvel utilisateur'">
+                        Formulaire Utilisateur
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Gérez les identifiants, rôles et informations spécifiques de l'utilisateur</p>
+                </div>
+            </div>
+            <a th:href="@{/admin/users}" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition btn">
+                <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                <span>Retour à la liste</span>
+            </a>
+        </div>
+
+        <!-- Alert Error Message -->
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200/80 text-pin-700 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-warning text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="transition p-6 sm:p-8 surface">
+
+            <!-- FORMULAIRE DE CRÉATION -->
+            <form th:if="${userId == null}" th:action="@{/admin/users}" th:object="${userRequest}" method="post" class="space-y-6">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                    <div>
+                        <label for="nom" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-user text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg> Nom
+                        </label>
+                        <input type="text" id="nom" th:field="*{nom}" required placeholder="Nom de famille"
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="prenom" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-user text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg> Prénom
+                        </label>
+                        <input type="text" id="prenom" th:field="*{prenom}" required placeholder="Prénom"
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-envelope-simple text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#envelope-simple"/></svg> Email
+                        </label>
+                        <input type="email" id="email" th:field="*{email}" required placeholder="adresse@email.com"
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="motDePasse" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-key text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#key"/></svg> Mot de passe
+                        </label>
+                        <input type="password" id="motDePasse" th:field="*{motDePasse}" required placeholder="••••••••"
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="telephone" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-phone text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg> Téléphone
+                        </label>
+                        <input type="text" id="telephone" th:field="*{telephone}" required placeholder="+33 6 00 00 00 00"
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="typeUtilisateur" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-user-gear text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#user-gear"/></svg> Type d'utilisateur
+                        </label>
+                        <select id="typeUtilisateur" th:field="*{typeUtilisateur}" onchange="toggleTypeFields()" required
+                                class="w-full px-4 py-2.5 text-sm field">
+                            <option value="">-- Sélectionner un type --</option>
+                            <option value="CLIENT">Client</option>
+                            <option value="ADMINISTRATEUR">Administrateur</option>
+                            <option value="LIVREUR">Livreur</option>
+                            <option value="UTILISATEUR_TEXTILE">Utilisateur Textile</option>
+                        </select>
+                        <span th:if="${#fields.hasErrors('typeUtilisateur')}" th:errors="*{typeUtilisateur}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                </div>
+
+                <!-- Champs spécifiques CLIENT -->
+                <div id="sectionClient" hidden class="p-6 rounded-2xl bg-mat-50/60 border border-mat-100 space-y-4">
+                    <h3 class="text-mat-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-briefcase text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg> Informations Client
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="typeClient" class="block text-xs font-semibold text-slate-700 mb-1.5">Type de Client</label>
+                            <select id="typeClient" th:field="*{typeClient}"
+                                    class="w-full px-3.5 py-2 text-sm field">
+                                <option th:each="tc : ${typesClient}" th:value="${tc}" th:text="${tc}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="raisonSociale" class="block text-xs font-semibold text-slate-700 mb-1.5">Raison Sociale</label>
+                            <input type="text" id="raisonSociale" th:field="*{raisonSociale}" placeholder="Nom de l'entreprise"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="adresseFacturation" class="block text-xs font-semibold text-slate-700 mb-1.5">Adresse de Facturation</label>
+                            <input type="text" id="adresseFacturation" th:field="*{adresseFacturation}" placeholder="Adresse complète"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Champs spécifiques LIVREUR -->
+                <div id="sectionLivreur" hidden class="p-6 rounded-2xl bg-leaf-50/60 border border-leaf-100 space-y-4">
+                    <h3 class="text-mat-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-truck text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg> Informations Livreur
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="numeroPermis" class="block text-xs font-semibold text-slate-700 mb-1.5">Numéro de Permis</label>
+                            <input type="text" id="numeroPermis" th:field="*{numeroPermis}" placeholder="Permis N°"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                        <div>
+                            <label for="capaciteMaximale" class="block text-xs font-semibold text-slate-700 mb-1.5">Capacité Maximale (kg)</label>
+                            <input type="number" step="0.1" id="capaciteMaximale" th:field="*{capaciteMaximale}" placeholder="100.0"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                        <div>
+                            <label for="zoneId" class="block text-xs font-semibold text-slate-700 mb-1.5">Zone de Livraison</label>
+                            <select id="zoneId" th:field="*{zoneId}"
+                                    class="w-full px-3.5 py-2 text-sm field">
+                                <option value="">-- Sans zone --</option>
+                                <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.nom}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Champs spécifiques UTILISATEUR TEXTILE -->
+                <div id="sectionTextile" hidden class="p-6 rounded-2xl bg-mat-50/60 border border-mat-100 space-y-4">
+                    <h3 class="text-mat-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-t-shirt text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg> Informations Utilisateur Textile
+                    </h3>
+                    <div>
+                        <label for="roleUtilisateur" class="block text-xs font-semibold text-slate-700 mb-1.5">Rôle Métier</label>
+                        <select id="roleUtilisateur" th:field="*{roleUtilisateur}"
+                                class="w-full px-3.5 py-2 text-sm field">
+                            <option value="">-- Sélectionner un rôle --</option>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Champs spécifiques ADMINISTRATEUR -->
+                <div id="sectionAdmin" hidden class="p-6 rounded-2xl bg-pin-50/60 border border-pin-100 space-y-4">
+                    <h3 class="text-pin-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-shield-check text-pin-600" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg> Informations Administrateur
+                    </h3>
+                    <div>
+                        <label for="niveauAcces" class="block text-xs font-semibold text-slate-700 mb-1.5">Niveau d'Accès</label>
+                        <input type="text" id="niveauAcces" th:field="*{niveauAcces}" placeholder="ex: SUPER_ADMIN, STANDARD"
+                               class="w-full px-3.5 py-2 text-sm field">
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <a th:href="@{/admin/users}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition btn">
+                        <svg class="ic ic-x" aria-hidden="true"><use href="/assets/icons.svg#x"/></svg>
+                        <span>Annuler</span>
+                    </a>
+                    <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-semibold text-sm rounded-xl transition cursor-pointer btn">
+                        <svg class="ic ic-user-check" aria-hidden="true"><use href="/assets/icons.svg#user-check"/></svg>
+                        <span>Créer l'utilisateur</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- FORMULAIRE DE MODIFICATION -->
+            <form th:if="${userId != null}" th:action="@{/admin/users/{id}(id=${userId})}" th:object="${updateRequest}" method="post" class="space-y-6">
+
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 surface-inset">
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block">Email (non modifiable) :</span>
+                        <strong class="text-sm font-bold text-mat-600" th:text="${userResponse.email}">email</strong>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block">Type Utilisateur (non modifiable) :</span>
+                        <strong class="text-sm font-bold text-slate-800" th:text="${userResponse.typeUtilisateur}" data-enum>type</strong>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                    <div>
+                        <label for="editNom" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-user text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg> Nom
+                        </label>
+                        <input type="text" id="editNom" th:field="*{nom}" required
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="editPrenom" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-user text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg> Prénom
+                        </label>
+                        <input type="text" id="editPrenom" th:field="*{prenom}" required
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="editMotDePasse" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-key text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#key"/></svg> Mot de passe (laisser vide pour conserver)
+                        </label>
+                        <input type="password" id="editMotDePasse" th:field="*{motDePasse}" placeholder="••••••••"
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="editTelephone" class="block text-xs font-semibold text-slate-700 mb-2">
+                            <svg class="ic ic-phone text-mat-500 mr-1.5" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg> Téléphone
+                        </label>
+                        <input type="text" id="editTelephone" th:field="*{telephone}" required
+                               class="w-full px-4 py-2.5 text-sm field">
+                        <span th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}" class="text-xs text-pin-500 font-semibold mt-1 block"></span>
+                    </div>
+
+                    <div class="sm:col-span-2 flex items-center pt-2">
+                        <label class="relative flex items-center cursor-pointer gap-3">
+                            <input type="checkbox" id="editActif" th:field="*{actif}" class="check">
+                            <span class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-mat-500"></span>
+                            <span class="text-sm font-semibold text-slate-700">Statut Compte Actif</span>
+                        </label>
+                    </div>
+
+                </div>
+
+                <!-- Champs conditionnels en fonction du type réel -->
+                <div th:if="${userResponse.typeUtilisateur == 'CLIENT'}" class="p-6 rounded-2xl bg-mat-50/60 border border-mat-100 space-y-4">
+                    <h3 class="text-mat-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-briefcase text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg> Informations Client
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="editTypeClient" class="block text-xs font-semibold text-slate-700 mb-1.5">Type de Client</label>
+                            <select id="editTypeClient" th:field="*{typeClient}"
+                                    class="w-full px-3.5 py-2 text-sm field">
+                                <option th:each="tc : ${typesClient}" th:value="${tc}" th:text="${tc}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="editRaisonSociale" class="block text-xs font-semibold text-slate-700 mb-1.5">Raison Sociale</label>
+                            <input type="text" id="editRaisonSociale" th:field="*{raisonSociale}"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="editAdresseFacturation" class="block text-xs font-semibold text-slate-700 mb-1.5">Adresse de Facturation</label>
+                            <input type="text" id="editAdresseFacturation" th:field="*{adresseFacturation}"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${userResponse.typeUtilisateur == 'LIVREUR'}" class="p-6 rounded-2xl bg-leaf-50/60 border border-leaf-100 space-y-4">
+                    <h3 class="text-mat-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-truck text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg> Informations Livreur
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="editNumeroPermis" class="block text-xs font-semibold text-slate-700 mb-1.5">Numéro de Permis</label>
+                            <input type="text" id="editNumeroPermis" th:field="*{numeroPermis}"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                        <div>
+                            <label for="editCapaciteMaximale" class="block text-xs font-semibold text-slate-700 mb-1.5">Capacité Maximale</label>
+                            <input type="number" step="0.1" id="editCapaciteMaximale" th:field="*{capaciteMaximale}"
+                                   class="w-full px-3.5 py-2 text-sm field">
+                        </div>
+                        <div>
+                            <label for="editZoneId" class="block text-xs font-semibold text-slate-700 mb-1.5">Zone de Livraison</label>
+                            <select id="editZoneId" th:field="*{zoneId}"
+                                    class="w-full px-3.5 py-2 text-sm field">
+                                <option value="">-- Sans zone --</option>
+                                <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.nom}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${userResponse.typeUtilisateur == 'UTILISATEUR_TEXTILE'}" class="p-6 rounded-2xl bg-mat-50/60 border border-mat-100 space-y-4">
+                    <h3 class="text-mat-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-t-shirt text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg> Informations Utilisateur Textile
+                    </h3>
+                    <div>
+                        <label for="editRoleUtilisateur" class="block text-xs font-semibold text-slate-700 mb-1.5">Rôle Métier</label>
+                        <select id="editRoleUtilisateur" th:field="*{roleUtilisateur}"
+                                class="w-full px-3.5 py-2 text-sm field">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div th:if="${userResponse.typeUtilisateur == 'ADMINISTRATEUR'}" class="p-6 rounded-2xl bg-pin-50/60 border border-pin-100 space-y-4">
+                    <h3 class="text-pin-900 flex items-center gap-2 h-sub">
+                        <svg class="ic ic-shield-check text-pin-600" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg> Informations Administrateur
+                    </h3>
+                    <div>
+                        <label for="editNiveauAcces" class="block text-xs font-semibold text-slate-700 mb-1.5">Niveau d'Accès</label>
+                        <input type="text" id="editNiveauAcces" th:field="*{niveauAcces}"
+                               class="w-full px-3.5 py-2 text-sm field">
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <a th:href="@{/admin/users}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition btn">
+                        <svg class="ic ic-x" aria-hidden="true"><use href="/assets/icons.svg#x"/></svg>
+                        <span>Annuler</span>
+                    </a>
+                    <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-semibold text-sm rounded-xl transition cursor-pointer btn">
+                        <svg class="ic ic-floppy-disk" aria-hidden="true"><use href="/assets/icons.svg#floppy-disk"/></svg>
+                        <span>Enregistrer les modifications</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+
+    <script th:inline="javascript">
+        function toggleTypeFields() {
+            var select = document.getElementById("typeUtilisateur");
+            if (!select) return;
+            var val = select.value;
+
+            var sectionClient = document.getElementById("sectionClient");
+            var sectionLivreur = document.getElementById("sectionLivreur");
+            var sectionTextile = document.getElementById("sectionTextile");
+            var sectionAdmin = document.getElementById("sectionAdmin");
+
+            if (sectionClient) sectionClient.hidden = (val !== "CLIENT");
+            if (sectionLivreur) sectionLivreur.hidden = (val !== "LIVREUR");
+            if (sectionTextile) sectionTextile.hidden = (val !== "UTILISATEUR_TEXTILE");
+            if (sectionAdmin) sectionAdmin.hidden = (val !== "ADMINISTRATEUR");
+        }
+        window.onload = function() {
+            toggleTypeFields();
+        };
+    </script>
+</body>
+</html>

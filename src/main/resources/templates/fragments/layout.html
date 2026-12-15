@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>Fragments ExpressLog</title></head>
+<body>
+
+<!-- ======================================================================
+     Fragments partagés ExpressLog. Utilisation dans une page :
+       <head> : <th:block th:replace="~{fragments/layout :: assets}"/>
+       <body> : <header th:replace="~{fragments/layout :: admin('/admin/users')}"></header>
+       fin    : <footer th:replace="~{fragments/layout :: foot}"></footer>
+     Le paramètre est le lien du menu à marquer comme actif.
+     ====================================================================== -->
+
+<!-- Ressources communes (feuille compilée, police, script de motion, favicon) -->
+<th:block th:fragment="assets">
+    <meta name="theme-color" content="#EFC22E">
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}">
+    <link rel="preload" as="font" type="font/woff2" crossorigin th:href="@{/assets/fonts/archivo-latin-wdth-normal.woff2}">
+    <link rel="stylesheet" th:href="@{/assets/css/app.css}">
+    <script th:src="@{/assets/js/app.js}" defer></script>
+</th:block>
+
+<!-- Ruban de navigation : Administration -->
+<header class="tape" th:fragment="admin(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/admin/dashboard}" aria-label="ExpressLog, Administration"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Administration</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/admin/dashboard}" th:classappend="${active == '/admin/dashboard'} ? 'is-active'"><svg class="ic ic-chart-pie-slice" aria-hidden="true"><use href="/assets/icons.svg#chart-pie-slice"/></svg><span>Tableau de bord</span></a>
+            <a th:href="@{/admin/users}" th:classappend="${active == '/admin/users'} ? 'is-active'"><svg class="ic ic-users-three" aria-hidden="true"><use href="/assets/icons.svg#users-three"/></svg><span>Utilisateurs</span></a>
+            <a th:href="@{/admin/products}" th:classappend="${active == '/admin/products'} ? 'is-active'"><svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg><span>Produits</span></a>
+            <a th:href="@{/admin/pricing-grids}" th:classappend="${active == '/admin/pricing-grids'} ? 'is-active'"><svg class="ic ic-tag" aria-hidden="true"><use href="/assets/icons.svg#tag"/></svg><span>Tarification</span></a>
+            <a th:href="@{/admin/statistics}" th:classappend="${active == '/admin/statistics'} ? 'is-active'"><svg class="ic ic-chart-line-up" aria-hidden="true"><use href="/assets/icons.svg#chart-line-up"/></svg><span>Statistiques</span></a>
+            <a th:href="@{/admin/history}" th:classappend="${active == '/admin/history'} ? 'is-active'"><svg class="ic ic-clock-counter-clockwise" aria-hidden="true"><use href="/assets/icons.svg#clock-counter-clockwise"/></svg><span>Historique</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Espace client -->
+<header class="tape" th:fragment="client(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/client/catalog}" aria-label="ExpressLog, Espace client"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Espace client</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/client/catalog}" th:classappend="${active == '/client/catalog'} ? 'is-active'"><svg class="ic ic-storefront" aria-hidden="true"><use href="/assets/icons.svg#storefront"/></svg><span>Catalogue</span></a>
+            <a th:href="@{/client/order/new}" th:classappend="${active == '/client/order/new'} ? 'is-active'"><svg class="ic ic-shopping-cart-simple" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart-simple"/></svg><span>Commander</span></a>
+            <a th:href="@{/client/orders/production}" th:classappend="${active == '/client/orders/production'} ? 'is-active'"><svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg><span>Commandes textiles</span></a>
+            <a th:href="@{/client/orders/delivery}" th:classappend="${active == '/client/orders/delivery'} ? 'is-active'"><svg class="ic ic-truck" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg><span>Livraisons</span></a>
+            <a th:href="@{/client/addresses}" th:classappend="${active == '/client/addresses'} ? 'is-active'"><svg class="ic ic-map-pin" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg><span>Adresses</span></a>
+            <a th:href="@{/client/profile}" th:classappend="${active == '/client/profile'} ? 'is-active'"><svg class="ic ic-user" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg><span>Profil</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Commercial -->
+<header class="tape" th:fragment="commercial(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/commercial/clients}" aria-label="ExpressLog, Commercial"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Commercial</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/commercial/clients}" th:classappend="${active == '/commercial/clients'} ? 'is-active'"><svg class="ic ic-users-three" aria-hidden="true"><use href="/assets/icons.svg#users-three"/></svg><span>Clients</span></a>
+            <a th:href="@{/commercial/clients/new}" th:classappend="${active == '/commercial/clients/new'} ? 'is-active'"><svg class="ic ic-user-plus" aria-hidden="true"><use href="/assets/icons.svg#user-plus"/></svg><span>Nouveau client</span></a>
+            <a th:href="@{/commercial/production-orders}" th:classappend="${active == '/commercial/production-orders'} ? 'is-active'"><svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg><span>Commandes textiles</span></a>
+            <a th:href="@{/commercial/production-orders/new}" th:classappend="${active == '/commercial/production-orders/new'} ? 'is-active'"><svg class="ic ic-plus-circle" aria-hidden="true"><use href="/assets/icons.svg#plus-circle"/></svg><span>Nouvelle commande</span></a>
+            <a th:href="@{/qualite/queue}" th:classappend="${active == '/qualite/queue'} ? 'is-active'"><svg class="ic ic-check-square" aria-hidden="true"><use href="/assets/icons.svg#check-square"/></svg><span>Contrôle qualité</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Contrôle qualité -->
+<header class="tape" th:fragment="qualite(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/qualite/queue}" aria-label="ExpressLog, Contrôle qualité"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Contrôle qualité</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/qualite/queue}" th:classappend="${active == '/qualite/queue'} ? 'is-active'"><svg class="ic ic-list-checks" aria-hidden="true"><use href="/assets/icons.svg#list-checks"/></svg><span>File d'attente</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Livreur -->
+<header class="tape" th:fragment="livreur(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/livreur/deliveries/current}" aria-label="ExpressLog, Livreur"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Livreur</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/livreur/deliveries/current}" th:classappend="${active == '/livreur/deliveries/current'} ? 'is-active'"><svg class="ic ic-truck" aria-hidden="true"><use href="/assets/icons.svg#truck"/></svg><span>En cours</span></a>
+            <a th:href="@{/livreur/assignments}" th:classappend="${active == '/livreur/assignments'} ? 'is-active'"><svg class="ic ic-clipboard-text" aria-hidden="true"><use href="/assets/icons.svg#clipboard-text"/></svg><span>Affectations</span></a>
+            <a th:href="@{/livreur/availability}" th:classappend="${active == '/livreur/availability'} ? 'is-active'"><svg class="ic ic-toggle-right" aria-hidden="true"><use href="/assets/icons.svg#toggle-right"/></svg><span>Disponibilité</span></a>
+            <a th:href="@{/livreur/history}" th:classappend="${active == '/livreur/history'} ? 'is-active'"><svg class="ic ic-clock-counter-clockwise" aria-hidden="true"><use href="/assets/icons.svg#clock-counter-clockwise"/></svg><span>Historique</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Atelier -->
+<header class="tape" th:fragment="operateur(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/operateur/steps}" aria-label="ExpressLog, Atelier"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Atelier</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/operateur/steps}" th:classappend="${active == '/operateur/steps'} ? 'is-active'"><svg class="ic ic-list-checks" aria-hidden="true"><use href="/assets/icons.svg#list-checks"/></svg><span>Mes étapes</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Responsable livraison -->
+<header class="tape" th:fragment="livraison(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/livraison/dashboard}" aria-label="ExpressLog, Responsable livraison"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Responsable livraison</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/livraison/dashboard}" th:classappend="${active == '/livraison/dashboard'} ? 'is-active'"><svg class="ic ic-chart-pie-slice" aria-hidden="true"><use href="/assets/icons.svg#chart-pie-slice"/></svg><span>Tableau de bord</span></a>
+            <a th:href="@{/livraison/orders}" th:classappend="${active == '/livraison/orders'} ? 'is-active'"><svg class="ic ic-package" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg><span>Commandes</span></a>
+            <a th:href="@{/livraison/deliverers}" th:classappend="${active == '/livraison/deliverers'} ? 'is-active'"><svg class="ic ic-users-three" aria-hidden="true"><use href="/assets/icons.svg#users-three"/></svg><span>Livreurs</span></a>
+            <a th:href="@{/livraison/vehicles}" th:classappend="${active == '/livraison/vehicles'} ? 'is-active'"><svg class="ic ic-van" aria-hidden="true"><use href="/assets/icons.svg#van"/></svg><span>Véhicules</span></a>
+            <a th:href="@{/livraison/zones}" th:classappend="${active == '/livraison/zones'} ? 'is-active'"><svg class="ic ic-map-trifold" aria-hidden="true"><use href="/assets/icons.svg#map-trifold"/></svg><span>Zones</span></a>
+            <a th:href="@{/livraison/incidents}" th:classappend="${active == '/livraison/incidents'} ? 'is-active'"><svg class="ic ic-warning" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg><span>Incidents</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Ruban de navigation : Responsable production -->
+<header class="tape" th:fragment="production(active)">
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="tape__in">
+        <a class="brand" th:href="@{/production/dashboard}" aria-label="ExpressLog, Responsable production"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#15201B"/><path class="mark-thread" d="M6.5 20.5C10.5 8.5 19 25 25.5 11.5" fill="none" stroke="#EFC22E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4.4"/></svg><span><span class="brand__name">ExpressLog</span><span class="brand__role">Responsable production</span></span></a>
+        <button type="button" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tape-nav"><i></i><i></i></button>
+        <nav class="tape-nav" id="tape-nav" aria-label="Navigation principale">
+            <a th:href="@{/production/dashboard}" th:classappend="${active == '/production/dashboard'} ? 'is-active'"><svg class="ic ic-chart-pie-slice" aria-hidden="true"><use href="/assets/icons.svg#chart-pie-slice"/></svg><span>Supervision</span></a>
+            <a th:href="@{/production/orders}" th:classappend="${active == '/production/orders'} ? 'is-active'"><svg class="ic ic-t-shirt" aria-hidden="true"><use href="/assets/icons.svg#t-shirt"/></svg><span>Commandes</span></a>
+            <a th:href="@{/production/orders/delayed}" th:classappend="${active == '/production/orders/delayed'} ? 'is-active'"><svg class="ic ic-timer" aria-hidden="true"><use href="/assets/icons.svg#timer"/></svg><span>En retard</span></a>
+            <a class="tape-out" th:href="@{/logout}"><svg class="ic ic-sign-out" aria-hidden="true"><use href="/assets/icons.svg#sign-out"/></svg><span>Déconnexion</span></a>
+            <span class="tape-cursor" aria-hidden="true"></span>
+        </nav>
+    </div>
+</header>
+
+<!-- Pied de page : le filet de couture -->
+<footer class="foot" th:fragment="foot"><b>ExpressLog</b><span class="stitch" aria-hidden="true"></span><span>Commandes textiles et livraisons</span></footer>
+
+</body>
+</html>

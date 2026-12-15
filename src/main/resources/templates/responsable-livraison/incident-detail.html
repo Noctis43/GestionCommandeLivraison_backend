@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Traitement Incident #' + incident.id + ' - LogiFleet'}">Traitement Incident - LogiFleet</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: livraison('/livraison/incidents')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main max-w-4xl space-y-8 flex-1">
+
+        <!-- Back Link & Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <a th:href="@{/livraison/incidents}" class="inline-flex items-center space-x-2 text-xs font-bold text-mat-600 hover:text-mat-800 mb-2">
+                    <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                    <span>Retour à la liste des incidents</span>
+                </a>
+                <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                    <span>Fiche Incident</span>
+                    <span class="px-3 py-1 bg-tape-50 text-tape-700 text-base font-bold rounded-lg border border-tape-200" th:text="${'#' + incident.id}">#1</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Action 1: Take In Charge (If OUVERT) -->
+                <form th:if="${incident.statut.name() == 'OUVERT'}" th:action="@{/livraison/incidents/{id}/take-in-charge(id=${incident.id})}" method="post">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-handshake mr-1" aria-hidden="true"><use href="/assets/icons.svg#handshake"/></svg> Prendre en charge
+                    </button>
+                </form>
+
+                <!-- Action 2: Close (If RESOLU) -->
+                <form th:if="${incident.statut.name() == 'RESOLU'}" th:action="@{/livraison/incidents/{id}/close(id=${incident.id})}" method="post">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-archive mr-1" aria-hidden="true"><use href="/assets/icons.svg#archive"/></svg> Clôturer l'incident
+                    </button>
+                </form>
+
+                <a th:href="@{/livraison/incidents/{id}/contact-client(id=${incident.id})}" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition btn">
+                    <svg class="ic ic-envelope-simple" aria-hidden="true"><use href="/assets/icons.svg#envelope-simple"/></svg>
+                    <span>Contacter le Client</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Alert Notifications -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}">Succès</span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-warning-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}">Erreur</span>
+        </div>
+
+        <!-- Incident Details Summary Card -->
+        <section class="p-6 space-y-6 surface">
+            <h2 class="text-slate-400 flex items-center gap-2 h-sub">
+                <svg class="ic ic-warning text-tape-500" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+                <span>Informations de l'Anomalie</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Type d'incident</span>
+                    <span class="font-extrabold text-tape-700 mt-0.5 block" th:text="${incident.type}" data-enum>TYPE</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Statut Actuel</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block" th:text="${incident.statut}" data-enum>OUVERT</span>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Date Signalement</span>
+                    <span class="tab-num text-slate-700 text-xs mt-0.5 block" th:text="${#temporals.format(incident.date, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:00</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Commande Concernée</span>
+                    <a th:href="@{/livraison/orders/{id}(id=${incident.commandeId})}" class="font-bold text-mat-600 hover:text-mat-800 transition mt-0.5 inline-block" th:text="${incident.commandeNumero}">CMD-123</a>
+                </div>
+                <div class="p-4 surface-inset">
+                    <span class="text-xs text-slate-500 block font-medium">Livreur Signalant</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block" th:text="${incident.livreurNom}">Jean Livreur</span>
+                </div>
+            </div>
+
+            <div class="p-4 surface-inset">
+                <span class="text-xs text-slate-500 block font-medium mb-1">Description Détaillée</span>
+                <p class="text-sm text-slate-800 leading-relaxed font-medium" th:text="${incident.description}">Description de l'incident...</p>
+            </div>
+        </section>
+
+        <!-- Resolution Action Form (If OUVERT / EN_COURS) -->
+        <section th:if="${incident.statut.name() == 'OUVERT' or incident.statut.name() == 'EN_COURS'}" class="overflow-hidden surface">
+            <div class="bg-slate-900 text-white p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-mat-600 flex items-center justify-center text-white text-lg font-bold">
+                        <svg class="ic ic-wrench" aria-hidden="true"><use href="/assets/icons.svg#wrench"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="h-section">Résoudre l'Incident</h2>
+                        <p class="text-xs text-slate-300">Sélectionnez l'action de résolution et saisissez le rapport.</p>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/livraison/incidents/{id}/resolve(id=${incident.id})}" th:object="${resolveRequest}" method="post" class="p-6 space-y-6">
+                <div>
+                    <label for="actionResolution" class="block text-xs font-semibold text-slate-700 mb-2">
+                        Action de Résolution * :
+                    </label>
+                    <select id="actionResolution" th:field="*{actionResolution}" required class="w-full p-3 text-sm field">
+                        <option value="REPROGRAMMER">Reprogrammer la livraison (re-planifier)</option>
+                        <option value="REAFFECTER">Réaffecter à un autre livreur</option>
+                        <option value="RETOURNER">Retourner la commande à l'entrepôt</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="resolution" class="block text-xs font-semibold text-slate-700 mb-2">
+                        Explication / Résolution détaillée * :
+                    </label>
+                    <textarea id="resolution" th:field="*{resolution}" rows="4" required placeholder="Explication détaillée des actions prises..." class="w-full p-4 text-sm field"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-2">
+                    <button type="submit" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-check-circle" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+                        <span>Enregistrer la Résolution</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+</body>
+</html>

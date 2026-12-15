@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Workflow Production ' + order.numero + ' - TextileFactory'}">Workflow Production - TextileFactory</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header Navigation -->
+    <header th:replace="~{fragments/layout :: production('/production/orders')}"></header>
+
+    <!-- Main Content -->
+    <main id="main" class="page-main max-w-4xl space-y-8 flex-1">
+
+        <!-- Title -->
+        <div>
+            <a th:href="@{/production/orders/{id}(id=${order.id})}" class="inline-flex items-center space-x-2 text-xs font-bold text-mat-600 hover:text-mat-800 transition mb-2">
+                <svg class="ic ic-arrow-left" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg>
+                <span>Retour au détail de la commande</span>
+            </a>
+            <h1 class="text-slate-900 flex items-center gap-3 h-page">
+                <span>Workflow de Production</span>
+                <span class="px-3 py-1 bg-mat-50 text-mat-700 text-base font-bold rounded-lg border border-mat-200" th:text="${order.numero}">CT-0000</span>
+            </h1>
+        </div>
+
+        <!-- Banners -->
+        <div th:if="${successMessage}" class="p-4 rounded-xl bg-leaf-50 border border-leaf-200 text-mat-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <span th:text="${successMessage}">Succès</span>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-xl bg-pin-50 border border-pin-200 text-pin-800 text-sm font-medium flex items-center space-x-3">
+            <svg class="ic ic-warning-circle text-pin-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning-circle"/></svg>
+            <span th:text="${errorMessage}">Erreur</span>
+        </div>
+
+        <!-- Order Summary Card -->
+        <section class="p-6 flex items-center justify-between surface">
+            <div>
+                <span class="text-xs text-slate-500 block font-medium">Statut Actuel de la Commande</span>
+                <span class="text-xl font-extrabold text-mat-600 mt-0.5 block" th:text="${order.statut}" data-enum>CREEE</span>
+            </div>
+
+            <div th:if="${order.statut == T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).CREEE}">
+                <form th:action="@{/production/workflow/{id}/start(id=${order.id})}" method="post">
+                    <button type="submit" class="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-sm transition btn">
+                        <svg class="ic ic-play" aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>
+                        <span>Démarrer la production</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Workflow Steps Timeline Section -->
+        <section class="space-y-6">
+            <h2 class="text-slate-900 flex items-center space-x-2 h-sub">
+                <svg class="ic ic-tree-structure text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#tree-structure"/></svg>
+                <span>Timeline des Étapes de Fabrication</span>
+            </h2>
+
+            <div class="space-y-4">
+                <article th:each="step : ${steps}" class="p-6 space-y-4 surface">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+                        <h3 class="text-slate-900 flex items-center gap-2 h-sub">
+                            <span class="w-7 h-7 rounded-lg bg-mat-50 text-mat-600 font-extrabold text-xs flex items-center justify-center border border-mat-100" th:text="${step.ordre}">1</span>
+                            <span>Étape :</span>
+                            <span class="text-mat-600" th:text="${step.type}" data-enum>COUPE</span>
+                        </h3>
+                        <div>
+                            <span class="inline-flex tag" th:text="${'Statut : ' + step.statut}" data-enum>Statut : NON_DEMARREE</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <span class="text-slate-500 block font-medium">Date Début</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block" th:text="${step.dateDebut != null ? step.dateDebut : 'Non démarrée'}">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <span class="text-slate-500 block font-medium">Fin Prévue</span>
+                            <span class="font-bold text-mat-700 mt-0.5 block" th:text="${step.dateFinPrevue != null ? step.dateFinPrevue : 'Non définie'}">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <span class="text-slate-500 block font-medium">Fin Réelle</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block" th:text="${step.dateFinReelle != null ? step.dateFinReelle : 'En cours'}">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <span class="text-slate-500 block font-medium">Opérateur Responsable</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block" th:text="${step.responsableNom != null ? step.responsableNom : 'Non assigné'}">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Assign Operator Form -->
+                    <div class="p-3 surface-inset">
+                        <form th:action="@{/production/workflow/{id}/steps/{type}/assign(id=${order.id}, type=${step.type})}" method="post" class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-slate-600">Assigner un Opérateur :</span>
+                            <select name="operatorId" aria-label="Choisir un opérateur" required class="px-3 py-1.5 text-xs field">
+                                <option value="">-- Choisir un opérateur --</option>
+                                <option th:each="op : ${operateurs}" th:value="${op.id}" th:text="${op.prenom + ' ' + op.nom}"></option>
+                            </select>
+                            <button type="submit" class="px-3 py-1.5 bg-mat-600 hover:bg-mat-700 text-white font-bold text-xs rounded-lg btn">
+                                Confirmer
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Actions Responsable Production (Block / Unblock) -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <div th:if="${step.statut != T(com.TPE.GestionCommandeLivraison.enumeration.StatutEtape).BLOQUEE and order.statut == T(com.TPE.GestionCommandeLivraison.enumeration.StatutCommandeTextile).EN_PRODUCTION}">
+                            <form th:action="@{/production/workflow/{id}/steps/{type}/block(id=${order.id}, type=${step.type})}" method="post" class="flex flex-col sm:flex-row items-center gap-3">
+                                <input type="text" id="raison" name="raison" aria-label="Motif de blocage" placeholder="Saisir un motif de blocage de l'étape..." required class="w-full flex-1 px-4 py-2 text-xs field"/>
+                                <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-pin-600 hover:bg-pin-700 text-white font-bold text-xs transition inline-flex items-center justify-center space-x-1 btn">
+                                    <svg class="ic ic-lock-simple" aria-hidden="true"><use href="/assets/icons.svg#lock-simple"/></svg>
+                                    <span>Bloquer l'étape</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div th:if="${step.statut == T(com.TPE.GestionCommandeLivraison.enumeration.StatutEtape).BLOQUEE}">
+                            <form th:action="@{/production/workflow/{id}/steps/{type}/unblock(id=${order.id}, type=${step.type})}" method="post">
+                                <button type="submit" class="inline-flex items-center space-x-1 px-4 py-2 rounded-xl bg-mat-600 hover:bg-mat-700 text-white font-bold text-xs transition btn">
+                                    <svg class="ic ic-lock-simple-open" aria-hidden="true"><use href="/assets/icons.svg#lock-simple-open"/></svg>
+                                    <span>Débloquer l'étape</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

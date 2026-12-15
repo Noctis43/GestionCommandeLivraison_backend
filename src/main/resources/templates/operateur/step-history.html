@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Historique des Interventions d'Étape - Espace Opérateur ProdFlow">
+    <meta property="og:title" content="Historique d'Étape - Opérateur">
+    <meta property="og:description" content="Journal de traçabilité et historique des changements de statut pour l'étape de production.">
+    <meta property="og:type" content="website">
+    <title>Historique de l'étape | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation Bar -->
+    <header th:replace="~{fragments/layout :: operateur('/operateur/steps')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Page Header -->
+        <section class="p-6 space-y-1 surface">
+            <div class="flex items-center gap-2 text-xs font-bold text-mat-600">
+                <svg class="ic ic-clock-counter-clockwise" aria-hidden="true"><use href="/assets/icons.svg#clock-counter-clockwise"/></svg>
+                <span>Traçabilité & Événements</span>
+            </div>
+            <h1 class="text-slate-900 h-page">
+                Historique des interventions - Étape <span class="text-mat-600" th:text="${typeEtape}" data-enum>COUPE</span>
+            </h1>
+            <p class="text-sm text-slate-500">
+                Commande <span class="tab-num font-bold text-slate-800" th:text="${order.numero}">CT-0000</span> — Journal chronologique des changements de statut et motifs d'intervention.
+            </p>
+        </section>
+
+        <!-- History Journal Table Container -->
+        <section class="overflow-hidden surface">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-slate-900 flex items-center gap-2 h-section">
+                    <svg class="ic ic-line-segments text-mat-600" aria-hidden="true"><use href="/assets/icons.svg#line-segments"/></svg>
+                    <span>Journal des changements d'état</span>
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500">
+                            <th class="py-4 px-4 sm:px-6">Ancien statut</th>
+                            <th class="py-4 px-4 sm:px-6">Nouveau statut</th>
+                            <th class="py-4 px-4 sm:px-6">Date du changement</th>
+                            <th class="py-4 px-4 sm:px-6">Commentaire / Motif</th>
+                            <th class="py-4 px-4 sm:px-6 text-right">Auteur</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                        <tr th:each="h : ${history}" class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 sm:px-6">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 tab-num" th:text="${h.ancienStatut != null ? h.ancienStatut : 'Initial'}" data-enum>NON_DEMARREE</span>
+                            </td>
+                            <td class="py-4 px-4 sm:px-6">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-mat-50 text-mat-700 border border-mat-200 tab-num" th:text="${h.nouveauStatut}" data-enum>EN_COURS</span>
+                            </td>
+                            <td class="py-4 px-4 sm:px-6 tab-num text-xs text-slate-500" th:text="${h.dateChangement}">2026-01-01 10:00</td>
+                            <td class="py-4 px-4 sm:px-6 text-slate-700 max-w-xs truncate" th:text="${h.commentaire != null and !#strings.isEmpty(h.commentaire) ? h.commentaire : '-'}">Démarrage de l'étape</td>
+                            <td class="py-4 px-4 sm:px-6 text-right font-semibold text-slate-800 text-xs" th:text="${h.auteurNom != null ? h.auteurNom : 'Système'}">Auteur</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(history)}">
+                            <td colspan="5" class="py-12 px-4 text-center">
+                                <div class="max-w-sm mx-auto space-y-3">
+                                    <div class="w-12 h-12 mx-auto flex items-center justify-center text-xl chip">
+                                        <svg class="ic ic-clock-counter-clockwise" aria-hidden="true"><use href="/assets/icons.svg#clock-counter-clockwise"/></svg>
+                                    </div>
+                                    <p class="text-slate-600 font-semibold text-base">Aucun historique d'intervention</p>
+                                    <p class="text-slate-400 text-xs">Aucun changement de statut n'a encore été enregistré pour cette étape.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: foot}"></footer>
+</body>
+</html>

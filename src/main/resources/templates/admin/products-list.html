@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Catalogue Produits Administrateur - Admin Logistics">
+    <title>Catalogue Produits | ExpressLog</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body class="app">
+
+    <!-- Header & Navigation -->
+    <header th:replace="~{fragments/layout :: admin('/admin/products')}"></header>
+
+    <!-- Main Content Container -->
+    <main id="main" class="page-main space-y-6 flex-1">
+
+        <!-- Header Card & Create Action -->
+        <div class="transition p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 surface">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 flex items-center justify-center text-xl chip">
+                    <svg class="ic ic-package" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-slate-900 h-page">Catalogue Produits</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Gérez le catalogue textile, les poids/volumes et les stocks</p>
+                </div>
+            </div>
+            <a th:href="@{/admin/products/new}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-mat-600 hover:bg-mat-700 text-white font-semibold text-sm rounded-xl transition btn">
+                <svg class="ic ic-plus" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg>
+                <span>Créer un nouveau produit</span>
+            </a>
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${successMessage}" class="p-4 rounded-2xl bg-leaf-50 border border-leaf-200 text-mat-800 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-check-circle text-mat-600 text-lg" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
+            <p th:text="${successMessage}"></p>
+        </div>
+        <div th:if="${errorMessage}" class="p-4 rounded-2xl bg-pin-50 border border-pin-200 text-pin-700 flex items-center gap-3 text-sm font-medium">
+            <svg class="ic ic-warning text-pin-500 text-lg" aria-hidden="true"><use href="/assets/icons.svg#warning"/></svg>
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <!-- Filter Card -->
+        <section class="p-6 surface">
+            <form th:action="@{/admin/products}" method="get" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="search" class="block text-xs font-semibold text-slate-600 mb-1.5">Recherche (Nom, Code, Catégorie)</label>
+                    <input type="text" id="search" name="search" th:value="${search}" placeholder="Mots-clés..."
+                           class="w-full px-3.5 py-2 text-sm field">
+                </div>
+
+                <div>
+                    <label for="type" class="block text-xs font-semibold text-slate-600 mb-1.5">Type de produit</label>
+                    <select id="type" name="type" class="w-full px-3.5 py-2 text-sm field">
+                        <option value="">Tous les types</option>
+                        <option th:each="t : ${typesProduit}" th:value="${t}" th:text="${t}" th:selected="${t == type}"></option>
+                    </select>
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit" class="w-full px-5 py-2 bg-mat-600 hover:bg-mat-700 text-white font-medium text-sm rounded-xl btn">
+                        <svg class="ic ic-magnifying-glass mr-1" aria-hidden="true"><use href="/assets/icons.svg#magnifying-glass"/></svg> Rechercher
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Products List Table -->
+        <section class="overflow-hidden surface">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-slate-900 h-sub">Liste des Produits</h2>
+                <span class="text-xs text-slate-400" th:text="${'Page ' + (productsPage.number + 1) + ' sur ' + productsPage.totalPages}">Page 1 sur 1</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold border-b border-slate-100">
+                            <th class="px-6 py-4">Code</th>
+                            <th class="px-6 py-4">Nom</th>
+                            <th class="px-6 py-4">Catégorie</th>
+                            <th class="px-6 py-4">Prix Base</th>
+                            <th class="px-6 py-4">Poids / Vol.</th>
+                            <th class="px-6 py-4">Type</th>
+                            <th class="px-6 py-4">Stock</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr th:each="product : ${productsPage.content}" class="hover:bg-mat-50/30 transition-colors">
+                            <td class="px-6 py-4 tab-num text-xs font-bold text-mat-600" th:text="${product.code}">CODE</td>
+                            <td class="px-6 py-4 font-semibold text-slate-900" th:text="${product.nom}">Nom</td>
+                            <td class="px-6 py-4 text-slate-600" th:text="${product.categorie != null ? product.categorie : '-'}">Catégorie</td>
+                            <td class="px-6 py-4 font-bold text-slate-900" th:text="${product.prixUnitaireBase + ' €'}">0 €</td>
+                            <td class="px-6 py-4 font-medium text-slate-600" th:text="${(product.poidsUnitaireKg != null ? product.poidsUnitaireKg : 0.5) + ' kg / ' + (product.volumeUnitaireM3 != null ? product.volumeUnitaireM3 : 0.01) + ' m³'}">0.5 kg / 0.01 m³</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex tag" th:text="${product.type}" data-tone="brand" data-enum>Type</span>
+                            </td>
+                            <td class="px-6 py-4 font-bold" th:text="${product.quantiteStock}">0</td>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2 justify-end">
+                                    <a th:href="@{/admin/products/{id}/edit(id=${product.id})}"
+                                       class="px-3 py-1.5 bg-mat-50 hover:bg-mat-100 text-mat-700 rounded-lg text-xs font-semibold border border-mat-100 btn">
+                                        <svg class="ic ic-note-pencil" aria-hidden="true"><use href="/assets/icons.svg#note-pencil"/></svg> Modifier
+                                    </a>
+                                    <form th:action="@{/admin/products/{id}/delete(id=${product.id})}" method="post" class="inline">
+                                        <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');"
+                                                class="px-3 py-1.5 bg-pin-50 hover:bg-pin-100 text-pin-600 rounded-lg text-xs font-semibold border border-pin-200/60 btn">
+                                            <svg class="ic ic-trash" aria-hidden="true"><use href="/assets/icons.svg#trash"/></svg> Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
